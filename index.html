@@ -53,7 +53,7 @@
       justify-content: space-between;
       padding: 12px 20px;
       border-bottom: 1px solid var(--border);
-      background: rgba(21, 27, 35, 0.85);
+      background: rgba(21, 27, 35, 0.9);
       min-height: 58px;
       gap: 12px;
     }
@@ -141,7 +141,6 @@
       border-radius: 8px;
     }
 
-    /* Calendario */
     .cal-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -189,7 +188,6 @@
       word-break: break-word;
     }
 
-    /* Menú */
     .menu-today {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -254,7 +252,6 @@
       display: block;
     }
 
-    /* Lista de la compra */
     .shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -271,7 +268,6 @@
       border-radius: 12px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
 
     .shop-item.done {
@@ -326,7 +322,6 @@
       margin-left: 6px;
     }
 
-    /* Fotos */
     .photo-stage {
       height: calc(100% - 44px);
       display: flex;
@@ -358,7 +353,6 @@
       font-size: 13px;
     }
 
-    /* Barra inferior de navegación (visible al pausar o en error) */
     .controls {
       display: none;
       align-items: center;
@@ -368,6 +362,8 @@
       border-top: 1px solid var(--border);
       gap: 8px;
       flex-wrap: wrap;
+      position: relative;
+      z-index: 20;
     }
 
     .paused .controls,
@@ -386,7 +382,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 10px 15px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -402,7 +398,6 @@
       outline: 2px solid var(--accent);
     }
 
-    /* Modo noche */
     .night-overlay {
       display: none;
       position: fixed;
@@ -432,13 +427,12 @@
       color: #272b30;
     }
 
-    /* Modal configuración */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -455,6 +449,8 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
+      position: relative;
+      z-index: 101;
     }
 
     .modal h2 {
@@ -498,20 +494,19 @@
   </style>
 </head>
 <body>
-  <div class="app" id="app">
+  <div class="app show-controls" id="app">
     <header class="topbar">
       <div class="clock-group">
         <div class="clock" id="clock">--:--</div>
         <div class="date-label" id="dateLabel">Cargando...</div>
       </div>
       <div class="status-group">
-        <span id="syncLabel">Sin sincronizar</span>
+        <span id="syncLabel">Pendiente de configurar</span>
         <span class="badge" id="modeBadge">Auto</span>
       </div>
     </header>
 
     <main class="stage" id="stage">
-      <!-- Slide 0: Calendario -->
       <section class="slide active" data-slide="0">
         <h2 class="slide-title">
           <span>Calendario familiar</span>
@@ -529,7 +524,6 @@
         </div>
       </section>
 
-      <!-- Slide 1: Menú -->
       <section class="slide" data-slide="1">
         <h2 class="slide-title">
           <span>Menú del día</span>
@@ -563,7 +557,6 @@
         </div>
       </section>
 
-      <!-- Slide 2: Lista de la compra -->
       <section class="slide" data-slide="2">
         <h2 class="slide-title">
           <span>Lista de la compra</span>
@@ -572,7 +565,6 @@
         <div class="shop-grid" id="shopList"></div>
       </section>
 
-      <!-- Slide 3: Fotos -->
       <section class="slide" data-slide="3">
         <h2 class="slide-title">
           <span>Recuerdos de viaje</span>
@@ -587,15 +579,15 @@
 
     <footer class="controls" id="controls">
       <div class="nav-btns">
-        <button data-goto="0" class="tab-btn">Calendario</button>
-        <button data-goto="1" class="tab-btn">Menú</button>
-        <button data-goto="2" class="tab-btn">Compra</button>
-        <button data-goto="3" class="tab-btn">Fotos</button>
+        <button type="button" data-goto="0" class="tab-btn">Calendario</button>
+        <button type="button" data-goto="1" class="tab-btn">Menú</button>
+        <button type="button" data-goto="2" class="tab-btn">Compra</button>
+        <button type="button" data-goto="3" class="tab-btn">Fotos</button>
       </div>
       <div class="nav-btns">
-        <button id="resumeBtn" class="primary">Reanudar</button>
-        <button id="refreshBtn">Actualizar</button>
-        <button id="settingsBtn">Ajustes</button>
+        <button type="button" id="resumeBtn" class="primary">Reanudar</button>
+        <button type="button" id="refreshBtn">Actualizar</button>
+        <button type="button" id="settingsBtn">Ajustes</button>
       </div>
     </footer>
   </div>
@@ -606,7 +598,7 @@
   </div>
 
   <div class="modal-backdrop" id="settingsModal">
-    <div class="modal">
+    <div class="modal" id="settingsCard">
       <h2>Configuración del panel</h2>
       <div class="field">
         <label for="cfgUrl">URL de despliegue Apps Script (/exec)</label>
@@ -629,8 +621,8 @@
         <input id="cfgNightEnd" type="time" />
       </div>
       <div class="modal-actions">
-        <button id="closeSettingsBtn">Cancelar</button>
-        <button id="saveSettingsBtn" class="primary">Guardar y conectar</button>
+        <button type="button" id="closeSettingsBtn">Cancelar</button>
+        <button type="button" id="saveSettingsBtn" class="primary">Guardar y conectar</button>
       </div>
     </div>
   </div>
@@ -677,37 +669,48 @@
 
     function saveCfg(next) {
       cfg = Object.assign({}, defaults, next);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch (_) {}
     }
 
     function escapeText(str) {
       return String(str == null ? '' : str);
     }
 
-    function formatNowMadrid() {
-      const now = new Date();
-      const clock = new Intl.DateTimeFormat('es-ES', {
+    function getMadridParts(dateObj) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
         hour12: false
-      }).format(now);
+      }).formatToParts(dateObj);
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour),
+        minute: Number(map.minute),
+        isoDate: `${map.year}-${map.month}-${map.day}`,
+        clock: `${map.hour}:${map.minute}`
+      };
+    }
 
+    function formatNowMadrid() {
+      const now = new Date();
+      const mp = getMadridParts(now);
       const dateLabel = new Intl.DateTimeFormat('es-ES', {
         timeZone: TZ,
         weekday: 'long',
         day: 'numeric',
         month: 'long'
       }).format(now);
-
-      const isoDate = new Intl.DateTimeFormat('en-CA', {
-        timeZone: TZ,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).format(now);
-
-      return { clock, dateLabel, isoDate, now };
+      return { clock: mp.clock, dateLabel, isoDate: mp.isoDate, now, mp };
     }
 
     function minutesFromHHMM(hhmm) {
@@ -720,21 +723,10 @@
       const startMin = minutesFromHHMM(cfg.nightStart);
       const endMin = minutesFromHHMM(cfg.nightEnd);
       if (startMin === null || endMin === null) return false;
-
-      const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: TZ,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      }).formatToParts(nowDate);
-      const h = Number(parts.find(p => p.type === 'hour').value);
-      const min = Number(parts.find(p => p.type === 'minute').value);
-      const curMin = h * 60 + min;
-
+      const mp = getMadridParts(nowDate);
+      const curMin = mp.hour * 60 + mp.minute;
       if (startMin === endMin) return false;
-      if (startMin < endMin) {
-        return curMin >= startMin && curMin < endMin;
-      }
+      if (startMin < endMin) return curMin >= startMin && curMin < endMin;
       return curMin >= startMin || curMin < endMin;
     }
 
@@ -758,7 +750,9 @@
       state.paused = paused;
       document.getElementById('app').classList.toggle('paused', paused);
       const badge = document.getElementById('modeBadge');
-      badge.textContent = paused ? 'Pausado' : 'Auto';
+      if (!badge.classList.contains('offline')) {
+        badge.textContent = paused ? 'Pausado' : 'Auto';
+      }
       badge.classList.toggle('paused', paused);
 
       clearTimeout(state.pauseTimer);
@@ -779,16 +773,16 @@
         btn.classList.toggle('active-tab', i === state.slideIdx);
       });
 
-      if (state.slideIdx === 2) {
+      if (state.slideIdx === 2 && cfg.url && cfg.token) {
         fetchDashboard(true);
-      } else if (state.slideIdx === 3 && !isNightTime(new Date())) {
+      } else if (state.slideIdx === 3 && !isNightTime(new Date()) && cfg.url && cfg.token) {
         ensurePhotoDisplayed();
       }
     }
 
     async function postApi(payload) {
       if (!cfg.url || !cfg.token) {
-        throw new Error('Falta configurar la URL del script o el API Token');
+        throw new Error('Configura URL y Token en Ajustes');
       }
       const res = await fetch(cfg.url, {
         method: 'POST',
@@ -811,6 +805,10 @@
     }
 
     async function fetchDashboard(silent) {
+      if (!cfg.url || !cfg.token) {
+        document.getElementById('syncLabel').textContent = 'Pendiente de configurar';
+        return;
+      }
       if (state.isFetchingDashboard || isNightTime(new Date())) return;
       state.isFetchingDashboard = true;
       try {
@@ -818,6 +816,7 @@
         state.data = res;
         state.lastSyncMs = Date.now();
         document.getElementById('modeBadge').classList.remove('offline');
+        document.getElementById('modeBadge').textContent = state.paused ? 'Pausado' : 'Auto';
         renderAll();
       } catch (err) {
         document.getElementById('modeBadge').classList.add('offline');
@@ -860,7 +859,7 @@
         card.className = 'ev-item';
         const timeDiv = document.createElement('div');
         timeDiv.className = 'ev-time';
-        timeDiv.textContent = ev.allDay ? `Todo el día · ${ev.start}` : ev.start.replace('T', ' ').slice(0, 16);
+        timeDiv.textContent = ev.allDay ? `Todo el día · ${ev.start}` : String(ev.start || '').replace('T', ' ').slice(0, 16);
         const titleDiv = document.createElement('div');
         titleDiv.className = 'ev-title';
         titleDiv.textContent = escapeText(ev.title);
@@ -889,14 +888,15 @@
     }
 
     function getCurrentMondayIso(nowDate) {
-      const d = new Date(nowDate.toLocaleString('en-US', { timeZone: TZ }));
-      const day = d.getDay();
+      const mp = getMadridParts(nowDate);
+      const utcMidday = new Date(Date.UTC(mp.year, mp.month - 1, mp.day, 12, 0, 0));
+      const day = utcMidday.getUTCDay();
       const diff = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diff);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const da = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${da}`;
+      utcMidday.setUTCDate(utcMidday.getUTCDate() + diff);
+      const y = utcMidday.getUTCFullYear();
+      const m = String(utcMidday.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(utcMidday.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     function renderMenu() {
@@ -1035,7 +1035,6 @@
         });
         item.comprado = Boolean(res.comprado);
       } catch (_) {
-        // Releer estado real desde el servidor para no dejar estado ambiguo
         await fetchDashboard(true);
       } finally {
         state.pendingShopIds.delete(item.id);
@@ -1094,7 +1093,6 @@
           updatePhotoCounter();
         }
 
-        // Precargar solo la siguiente foto
         const nextIdx = (state.photoIndex + 1) % fotos.length;
         const nextMeta = fotos[nextIdx];
         if (nextMeta && (!state.nextPhotoCache || state.nextPhotoCache.id !== nextMeta.id)) {
@@ -1130,7 +1128,6 @@
       document.getElementById('settingsModal').classList.remove('open');
     }
 
-    // Eventos de interacción
     document.getElementById('stage').addEventListener('click', () => {
       if (!state.paused) {
         setPaused(true);
@@ -1168,9 +1165,21 @@
       openSettings();
     });
 
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('settingsCard').addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
 
-    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+    document.getElementById('settingsModal').addEventListener('click', () => {
+      closeSettings();
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSettings();
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async (e) => {
+      e.stopPropagation();
       saveCfg({
         url: document.getElementById('cfgUrl').value.trim(),
         token: document.getElementById('cfgToken').value.trim(),
@@ -1184,12 +1193,11 @@
       showSlide(0);
     });
 
-    // Bucles periódicos
     updateClockAndNight();
     setInterval(updateClockAndNight, 15000);
 
     setInterval(() => {
-      if (state.paused || isNightTime(new Date())) return;
+      if (state.paused || isNightTime(new Date()) || !cfg.url || !cfg.token) return;
       const nextSlide = (state.slideIdx + 1) % 4;
       if (nextSlide === 3) {
         advancePhoto();
@@ -1208,7 +1216,6 @@
     }, SHOP_POLL_MS);
 
     if (!cfg.url || !cfg.token) {
-      document.getElementById('app').classList.add('show-controls');
       openSettings();
     } else {
       fetchDashboard(false);
