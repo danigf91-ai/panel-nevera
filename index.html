@@ -4,11 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Panel Nevera" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0c1015" />
   <title>Panel Nevera</title>
   <style>
+    /*
+      Compatibilidad Safari 14.0 (iPadOS 14.4.2):
+      - NO se usa "inset" (Safari >= 14.1) -> top/right/bottom/left.
+      - NO se usa "gap" en flexbox (Safari >= 14.1) -> márgenes. "gap" solo en grid.
+      - user-select con prefijo -webkit-.
+    */
     :root {
       --bg: #0c1015;
       --surface: #151b23;
@@ -36,10 +44,15 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
+      -webkit-user-select: none;
       user-select: none;
+      -webkit-text-size-adjust: 100%;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .app {
+      display: -webkit-flex;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -55,14 +68,14 @@
       border-bottom: 1px solid var(--border);
       background: rgba(21, 27, 35, 0.9);
       min-height: 58px;
-      gap: 12px;
+      flex-shrink: 0;
     }
 
     .clock-group {
       display: flex;
       align-items: baseline;
-      gap: 12px;
     }
+    .clock-group > * + * { margin-left: 12px; }
 
     .clock {
       font-size: 26px;
@@ -80,10 +93,10 @@
     .status-group {
       display: flex;
       align-items: center;
-      gap: 10px;
       font-size: 13px;
       color: var(--muted);
     }
+    .status-group > * + * { margin-left: 10px; }
 
     .badge {
       padding: 4px 10px;
@@ -94,21 +107,16 @@
       color: var(--text);
     }
 
-    .badge.paused {
-      border-color: var(--warn);
-      color: var(--warn);
-    }
-
-    .badge.offline {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
+    .badge.paused { border-color: var(--warn); color: var(--warn); }
+    .badge.offline { border-color: var(--danger); color: var(--danger); }
 
     .stage {
       flex: 1;
+      min-height: 0;
       position: relative;
       overflow: hidden;
       padding: 20px 24px;
+      cursor: pointer;
     }
 
     .slide {
@@ -119,9 +127,7 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .slide.active {
-      display: block;
-    }
+    .slide.active { display: block; }
 
     .slide-title {
       font-size: 22px;
@@ -144,6 +150,7 @@
     .cal-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
+      grid-gap: 18px;
       gap: 18px;
       min-height: calc(100% - 44px);
     }
@@ -164,10 +171,9 @@
     }
 
     .ev-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: block;
     }
+    .ev-list > * + * { margin-top: 10px; }
 
     .ev-item {
       background: var(--surface-2);
@@ -191,6 +197,7 @@
     .menu-today {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      grid-gap: 14px;
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -239,22 +246,15 @@
       font-weight: 600;
     }
 
-    .week-table tr.is-today td {
-      background: rgba(56, 189, 248, 0.1);
-    }
+    .week-table tr.is-today td { background: rgba(56, 189, 248, 0.1); }
 
-    .month-list {
-      display: none;
-      margin-top: 14px;
-    }
-
-    .paused .month-list {
-      display: block;
-    }
+    .month-list { display: none; margin-top: 14px; }
+    .paused .month-list { display: block; }
 
     .shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-gap: 10px;
       gap: 10px;
     }
 
@@ -262,7 +262,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -270,20 +269,15 @@
       cursor: pointer;
     }
 
-    .shop-item.done {
-      opacity: 0.48;
-    }
-
-    .shop-item.done .shop-name {
-      text-decoration: line-through;
-    }
+    .shop-item.done { opacity: 0.48; }
+    .shop-item.done .shop-name { text-decoration: line-through; }
 
     .shop-left {
       display: flex;
       align-items: center;
-      gap: 12px;
       min-width: 0;
     }
+    .shop-left .chk { margin-right: 12px; }
 
     .chk {
       width: 24px;
@@ -314,6 +308,7 @@
       font-size: 13px;
       color: var(--muted);
       white-space: nowrap;
+      margin-left: 12px;
     }
 
     .shop-state {
@@ -342,6 +337,8 @@
       display: block;
     }
 
+    .photo-stage img:not([src]) { visibility: hidden; }
+
     .photo-caption {
       position: absolute;
       bottom: 12px;
@@ -357,27 +354,26 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 20px;
+      padding: 6px 16px;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
       position: relative;
       z-index: 20;
     }
 
-    .paused .controls,
-    .show-controls .controls {
-      display: flex;
-    }
+    .paused .controls { display: flex; }
 
     .nav-btns {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
     }
+    .nav-btns button { margin: 4px; }
 
     button {
+      -webkit-appearance: none;
+      appearance: none;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -394,25 +390,26 @@
       border-color: transparent;
     }
 
-    button.active-tab {
-      outline: 2px solid var(--accent);
-    }
+    button.active-tab { outline: 2px solid var(--accent); }
 
+    /* Capas a pantalla completa: top/right/bottom/left, NO "inset" (Safari < 14.1) */
     .night-overlay {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: #000000;
       z-index: 50;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       color: #3a3f47;
+      cursor: pointer;
     }
 
-    .night-overlay.visible {
-      display: flex;
-    }
+    .night-overlay.visible { display: flex; }
 
     .night-clock {
       font-size: 72px;
@@ -430,7 +427,10 @@
     .modal-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(0, 0, 0, 0.82);
       z-index: 100;
       align-items: center;
@@ -438,13 +438,14 @@
       padding: 20px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
       max-width: 520px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -453,14 +454,9 @@
       z-index: 101;
     }
 
-    .modal h2 {
-      margin: 0 0 14px 0;
-      font-size: 20px;
-    }
+    .modal h2 { margin: 0 0 14px 0; font-size: 20px; }
 
-    .field {
-      margin-bottom: 12px;
-    }
+    .field { margin-bottom: 12px; }
 
     .field label {
       display: block;
@@ -469,6 +465,7 @@
       margin-bottom: 4px;
     }
 
+    /* Los inputs necesitan user-select: text, o Safari no deja escribir */
     .field input {
       width: 100%;
       padding: 10px 12px;
@@ -476,25 +473,27 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px;
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .modal-actions {
       display: flex;
       justify-content: flex-end;
-      gap: 10px;
       margin-top: 16px;
     }
+    .modal-actions > * + * { margin-left: 10px; }
 
     @media (max-width: 820px) {
-      .cal-grid, .menu-today, .shop-grid {
-        grid-template-columns: 1fr;
-      }
+      .cal-grid, .menu-today, .shop-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="app show-controls" id="app">
+  <div class="app" id="app">
     <header class="topbar">
       <div class="clock-group">
         <div class="clock" id="clock">--:--</div>
@@ -602,11 +601,11 @@
       <h2>Configuración del panel</h2>
       <div class="field">
         <label for="cfgUrl">URL de despliegue Apps Script (/exec)</label>
-        <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input id="cfgUrl" type="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="field">
         <label for="cfgToken">API Token</label>
-        <input id="cfgToken" type="password" placeholder="Tu API_TOKEN" />
+        <input id="cfgToken" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu API_TOKEN" />
       </div>
       <div class="field">
         <label for="cfgRotateSec">Segundos por slide (rotación automática)</label>
@@ -628,13 +627,22 @@
   </div>
 
   <script>
-    const TZ = 'Europe/Madrid';
-    const STORAGE_KEY = 'panel_nevera_cfg_v1';
-    const PAUSE_TIMEOUT_MS = 3 * 60 * 1000;
-    const DASHBOARD_POLL_MS = 10 * 60 * 1000;
-    const SHOP_POLL_MS = 45 * 1000;
+  (function () {
+    'use strict';
 
-    const defaults = {
+    var TZ = 'Europe/Madrid';
+    var STORAGE_KEY = 'panel_nevera_cfg_v1';
+    var PAUSE_TIMEOUT_MS = 3 * 60 * 1000;
+    var DASHBOARD_POLL_MS = 10 * 60 * 1000;
+    var SHOP_POLL_MS = 45 * 1000;
+    var RETRY_MS = 60 * 1000;
+    var STALE_MS = 5 * 60 * 1000;
+    var NIGHT_AWAKE_MS = 60 * 1000;
+    var API_TIMEOUT_MS = 25 * 1000;
+    var PHOTO_TIMEOUT_MS = 45 * 1000;
+    var TOTAL_SLIDES = 4;
+
+    var defaults = {
       url: '',
       token: '',
       rotateSec: 35,
@@ -642,193 +650,296 @@
       nightEnd: '07:00'
     };
 
-    let cfg = loadCfg();
-    let state = {
-      slideIdx: 0,
-      paused: false,
-      pauseTimer: null,
-      nightAwakeUntil: 0,
-      data: null,
-      lastSyncMs: 0,
-      photoIndex: 0,
-      activeBlobUrl: null,
-      nextPhotoCache: null,
-      loadingPhoto: false,
-      pendingShopIds: new Set(),
-      isFetchingDashboard: false
-    };
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
+    /* ---------- Config ---------- */
     function loadCfg() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        var raw = localStorage.getItem(STORAGE_KEY);
         return Object.assign({}, defaults, raw ? JSON.parse(raw) : {});
       } catch (_) {
         return Object.assign({}, defaults);
       }
     }
 
+    var cfg = loadCfg();
+
     function saveCfg(next) {
       cfg = Object.assign({}, defaults, next);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
     }
 
-    function escapeText(str) {
-      return String(str == null ? '' : str);
-    }
+    function configured() { return Boolean(cfg.url && cfg.token); }
 
-    function getMadridParts(dateObj) {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: TZ,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      }).formatToParts(dateObj);
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
+    /* ---------- Fechas (Europe/Madrid) ---------- */
+    var partsFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    var dateLabelFmt = new Intl.DateTimeFormat('es-ES', {
+      timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'
+    });
+    var shortDateFmt = new Intl.DateTimeFormat('es-ES', {
+      timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short'
+    });
+
+    function madridParts(d) {
+      var m = {};
+      partsFmt.formatToParts(d).forEach(function (p) { m[p.type] = p.value; });
+      var hour = Number(m.hour) % 24; // algunos motores devuelven "24" a medianoche
+      var minute = Number(m.minute);
       return {
-        year: Number(map.year),
-        month: Number(map.month),
-        day: Number(map.day),
-        hour: Number(map.hour),
-        minute: Number(map.minute),
-        isoDate: `${map.year}-${map.month}-${map.day}`,
-        clock: `${map.hour}:${map.minute}`
+        year: Number(m.year),
+        month: Number(m.month),
+        day: Number(m.day),
+        hour: hour,
+        minute: minute,
+        isoDate: m.year + '-' + m.month + '-' + m.day,
+        clock: pad2(hour) + ':' + pad2(minute)
       };
     }
 
-    function formatNowMadrid() {
-      const now = new Date();
-      const mp = getMadridParts(now);
-      const dateLabel = new Intl.DateTimeFormat('es-ES', {
-        timeZone: TZ,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      }).format(now);
-      return { clock: mp.clock, dateLabel, isoDate: mp.isoDate, now, mp };
+    function normDate(v) {
+      var s = String(v == null ? '' : v);
+      return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : s;
+    }
+
+    // Acepta "2026-12-05", "2026-12-05T10:00:00" (hora local de Madrid)
+    // y también ISO con Z u offset (se convierte a Madrid).
+    function evParts(str) {
+      var s = String(str == null ? '' : str);
+      var hasTime = s.indexOf('T') > -1;
+      if (hasTime && /(Z|[+-]\d{2}:?\d{2})$/.test(s)) {
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          var p = madridParts(d);
+          return { date: p.isoDate, time: p.clock, hasTime: true };
+        }
+      }
+      return { date: s.slice(0, 10), time: hasTime ? s.slice(11, 16) : '', hasTime: hasTime };
+    }
+
+    function shortDateLabel(isoDate) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+      if (!m) return isoDate;
+      return shortDateFmt.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)));
+    }
+
+    function getCurrentMondayIso(nowDate) {
+      var mp = madridParts(nowDate);
+      var d = new Date(Date.UTC(mp.year, mp.month - 1, mp.day, 12, 0, 0));
+      var dow = d.getUTCDay();
+      d.setUTCDate(d.getUTCDate() + (dow === 0 ? -6 : 1 - dow));
+      return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
     }
 
     function minutesFromHHMM(hhmm) {
-      const m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/);
-      if (!m) return null;
-      return Number(m[1]) * 60 + Number(m[2]);
+      var m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/);
+      return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     }
 
     function isNightTime(nowDate) {
-      const startMin = minutesFromHHMM(cfg.nightStart);
-      const endMin = minutesFromHHMM(cfg.nightEnd);
-      if (startMin === null || endMin === null) return false;
-      const mp = getMadridParts(nowDate);
-      const curMin = mp.hour * 60 + mp.minute;
-      if (startMin === endMin) return false;
-      if (startMin < endMin) return curMin >= startMin && curMin < endMin;
-      return curMin >= startMin || curMin < endMin;
+      var startMin = minutesFromHHMM(cfg.nightStart);
+      var endMin = minutesFromHHMM(cfg.nightEnd);
+      if (startMin === null || endMin === null || startMin === endMin) return false;
+      var mp = madridParts(nowDate);
+      var cur = mp.hour * 60 + mp.minute;
+      if (startMin < endMin) return cur >= startMin && cur < endMin;
+      return cur >= startMin || cur < endMin;
     }
 
-    function updateClockAndNight() {
-      const { clock, dateLabel, now } = formatNowMadrid();
-      document.getElementById('clock').textContent = clock;
-      document.getElementById('dateLabel').textContent = dateLabel;
-      document.getElementById('nightClock').textContent = clock;
+    /* ---------- Estado ---------- */
+    var state = {
+      slideIdx: 0,
+      paused: false,
+      pauseTimer: null,
+      rotTimer: null,
+      retryTimer: null,
+      nightAwakeUntil: 0,
+      wasSched: false,
+      data: null,
+      lastSyncMs: 0,
+      offline: false,
+      flashUntil: 0,
+      loadedDay: madridParts(new Date()).isoDate,
+      photoIndex: 0,
+      shownPhotoId: null,
+      activeBlobUrl: null,
+      nextPhoto: null,       // { id, payload }
+      preloadingId: null,
+      loadingPhoto: false,
+      pendingShop: new Map(), // id -> estado objetivo (boolean)
+      isFetching: false
+    };
 
-      const night = isNightTime(now) && Date.now() > state.nightAwakeUntil;
-      document.getElementById('nightOverlay').classList.toggle('visible', night);
+    function isNightActive() {
+      return isNightTime(new Date()) && Date.now() > state.nightAwakeUntil;
+    }
 
+    function flash(msg) {
+      state.flashUntil = Date.now() + 6000;
+      $('syncLabel').textContent = msg;
+    }
+
+    function refreshBadge() {
+      var badge = $('modeBadge');
+      badge.classList.toggle('offline', state.offline);
+      badge.classList.toggle('paused', !state.offline && state.paused);
+      badge.textContent = state.offline ? 'Sin red' : (state.paused ? 'Pausado' : 'Auto');
+    }
+
+    function updateSyncLabel() {
+      if (Date.now() < state.flashUntil) return;
+      if (!configured()) { $('syncLabel').textContent = 'Pendiente de configurar'; return; }
       if (state.lastSyncMs > 0) {
-        const minsAgo = Math.max(0, Math.floor((Date.now() - state.lastSyncMs) / 60000));
-        document.getElementById('syncLabel').textContent =
-          minsAgo === 0 ? 'Actualizado ahora' : `Hace ${minsAgo} min`;
+        var mins = Math.max(0, Math.floor((Date.now() - state.lastSyncMs) / 60000));
+        $('syncLabel').textContent = mins === 0 ? 'Actualizado ahora' : 'Hace ' + mins + ' min';
+      } else {
+        $('syncLabel').textContent = 'Conectando...';
       }
     }
 
+    /* ---------- Reloj, modo noche y mantenimiento ---------- */
+    function tick() {
+      var now = new Date();
+      var mp = madridParts(now);
+      $('clock').textContent = mp.clock;
+      $('dateLabel').textContent = dateLabelFmt.format(now);
+      $('nightClock').textContent = mp.clock;
+
+      var sched = isNightTime(now);
+      $('nightOverlay').classList.toggle('visible', sched && Date.now() > state.nightAwakeUntil);
+
+      if (sched && !state.wasSched) {
+        releasePhoto(); // libera memoria durante la noche
+      }
+      if (!sched && state.wasSched) {
+        setPaused(false);
+        showSlide(0);
+        fetchDashboard(true);
+      }
+      state.wasSched = sched;
+
+      // Recarga diaria de la página (>= 04:00) para evitar degradación tras semanas encendido
+      if (mp.isoDate !== state.loadedDay && mp.hour >= 4 && !state.paused && state.pendingShop.size === 0) {
+        window.location.reload();
+        return;
+      }
+
+      updateSyncLabel();
+    }
+
+    /* ---------- Pausa y navegación ---------- */
     function setPaused(paused) {
       state.paused = paused;
-      document.getElementById('app').classList.toggle('paused', paused);
-      const badge = document.getElementById('modeBadge');
-      if (!badge.classList.contains('offline')) {
-        badge.textContent = paused ? 'Pausado' : 'Auto';
-      }
-      badge.classList.toggle('paused', paused);
-
+      $('app').classList.toggle('paused', paused);
+      refreshBadge();
       clearTimeout(state.pauseTimer);
       if (paused) {
-        state.pauseTimer = setTimeout(() => setPaused(false), PAUSE_TIMEOUT_MS);
+        state.pauseTimer = setTimeout(function () { setPaused(false); }, PAUSE_TIMEOUT_MS);
+      } else {
+        scheduleRotation(); // al reanudar, el contador de rotación empieza de cero
       }
     }
 
     function showSlide(index) {
-      const slides = document.querySelectorAll('.slide');
-      const total = slides.length;
+      var slides = document.querySelectorAll('.slide');
+      var total = slides.length;
       state.slideIdx = ((index % total) + total) % total;
 
-      slides.forEach((el, i) => {
+      Array.prototype.forEach.call(slides, function (el, i) {
         el.classList.toggle('active', i === state.slideIdx);
       });
-      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn, i) {
         btn.classList.toggle('active-tab', i === state.slideIdx);
       });
 
-      if (state.slideIdx === 2 && cfg.url && cfg.token) {
+      if (!configured() || isNightActive()) return;
+      if (state.slideIdx === 2) {
         fetchDashboard(true);
-      } else if (state.slideIdx === 3 && !isNightTime(new Date()) && cfg.url && cfg.token) {
+      } else if (state.slideIdx === 3) {
         ensurePhotoDisplayed();
       }
     }
 
-    async function postApi(payload) {
-      if (!cfg.url || !cfg.token) {
-        throw new Error('Configura URL y Token en Ajustes');
-      }
-      const res = await fetch(cfg.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        credentials: 'omit',
-        cache: 'no-store',
-        body: JSON.stringify(Object.assign({}, payload, { token: cfg.token }))
-      });
-      const text = await res.text();
-      let json;
+    function rotateTick() {
+      if (state.paused || isNightActive() || !configured()) return;
+      var next = (state.slideIdx + 1) % TOTAL_SLIDES;
+      if (next === 3) state.photoIndex += 1; // una foto nueva cada vez que se llega a la slide
+      showSlide(next);
+    }
+
+    function scheduleRotation() {
+      clearTimeout(state.rotTimer);
+      state.rotTimer = setTimeout(function () {
+        rotateTick();
+        scheduleRotation();
+      }, Math.max(10, Number(cfg.rotateSec) || 35) * 1000);
+    }
+
+    /* ---------- API ---------- */
+    async function postApi(payload, timeoutMs) {
+      if (!configured()) throw new Error('Configura URL y Token en Ajustes');
+
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || API_TIMEOUT_MS) : null;
+
       try {
-        json = JSON.parse(text);
-      } catch (_) {
-        throw new Error('Respuesta no válida del servidor');
+        var res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'follow',
+          signal: ctrl ? ctrl.signal : undefined,
+          body: JSON.stringify(Object.assign({}, payload, { token: cfg.token }))
+        });
+        var text = await res.text();
+        var json;
+        try {
+          json = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Respuesta no válida del servidor');
+        }
+        if (!json || json.ok === false) {
+          throw new Error((json && json.error) || 'Error en el servidor');
+        }
+        return json;
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('Tiempo de espera agotado');
+        if (err instanceof TypeError) throw new Error('Sin conexión con Google');
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      if (!json || json.ok === false) {
-        throw new Error((json && json.error) || 'Error en el servidor');
-      }
-      return json;
     }
 
     async function fetchDashboard(silent) {
-      if (!cfg.url || !cfg.token) {
-        document.getElementById('syncLabel').textContent = 'Pendiente de configurar';
-        return;
-      }
-      if (state.isFetchingDashboard || isNightTime(new Date())) return;
-      state.isFetchingDashboard = true;
+      if (!configured()) { updateSyncLabel(); return; }
+      if (state.isFetching || isNightActive()) return;
+      state.isFetching = true;
       try {
-        const res = await postApi({ action: 'dashboard' });
+        var res = await postApi({ action: 'dashboard' });
         state.data = res;
         state.lastSyncMs = Date.now();
-        document.getElementById('modeBadge').classList.remove('offline');
-        document.getElementById('modeBadge').textContent = state.paused ? 'Pausado' : 'Auto';
+        state.offline = false;
+        clearTimeout(state.retryTimer);
+        refreshBadge();
         renderAll();
+        if (state.slideIdx === 3) ensurePhotoDisplayed();
       } catch (err) {
-        document.getElementById('modeBadge').classList.add('offline');
-        document.getElementById('modeBadge').textContent = 'Sin red';
-        if (!silent) {
-          document.getElementById('syncLabel').textContent = err.message;
-        }
+        state.offline = true;
+        refreshBadge();
+        if (!silent) flash(err.message);
+        clearTimeout(state.retryTimer);
+        state.retryTimer = setTimeout(function () { fetchDashboard(true); }, RETRY_MS);
       } finally {
-        state.isFetchingDashboard = false;
+        state.isFetching = false;
       }
     }
 
+    /* ---------- Render ---------- */
     function renderAll() {
       if (!state.data) return;
       renderCalendar();
@@ -837,164 +948,189 @@
       updatePhotoCounter();
     }
 
+    function emptyNote(container, text) {
+      var d = document.createElement('div');
+      d.className = 'ev-time';
+      d.textContent = text;
+      container.appendChild(d);
+    }
+
+    function appendEvent(container, labelText, title) {
+      var card = document.createElement('div');
+      card.className = 'ev-item';
+      var t = document.createElement('div');
+      t.className = 'ev-time';
+      t.textContent = labelText;
+      var h = document.createElement('div');
+      h.className = 'ev-title';
+      h.textContent = String(title == null ? '' : title);
+      card.appendChild(t);
+      card.appendChild(h);
+      container.appendChild(card);
+    }
+
     function renderCalendar() {
-      const { isoDate } = formatNowMadrid();
-      const events = Array.isArray(state.data.eventos) ? state.data.eventos : [];
-      const todayEl = document.getElementById('todayEvents');
-      const upEl = document.getElementById('upcomingEvents');
+      var today = madridParts(new Date()).isoDate;
+      var events = Array.isArray(state.data.eventos) ? state.data.eventos : [];
+      var todayEl = $('todayEvents');
+      var upEl = $('upcomingEvents');
       todayEl.innerHTML = '';
       upEl.innerHTML = '';
 
-      const todayList = [];
-      const nextList = [];
+      var todayList = [];
+      var nextList = [];
 
-      events.forEach(ev => {
-        const evDate = String(ev.start || '').slice(0, 10);
-        if (evDate === isoDate) todayList.push(ev);
-        else nextList.push(ev);
+      events.forEach(function (ev) {
+        var s = evParts(ev.start);
+        var e = ev.end ? evParts(ev.end) : null;
+        var item = { ev: ev, s: s, e: e };
+        if (s.date === today) {
+          todayList.push(item);
+        } else if (s.date > today) {
+          nextList.push(item);
+        } else if (e) {
+          // evento que empezó antes de hoy: solo si sigue en curso
+          var ongoing = ev.allDay ? e.date > today : e.date >= today;
+          if (ongoing) todayList.push(item);
+        }
       });
 
-      const appendEv = (container, ev) => {
-        const card = document.createElement('div');
-        card.className = 'ev-item';
-        const timeDiv = document.createElement('div');
-        timeDiv.className = 'ev-time';
-        timeDiv.textContent = ev.allDay ? `Todo el día · ${ev.start}` : String(ev.start || '').replace('T', ' ').slice(0, 16);
-        const titleDiv = document.createElement('div');
-        titleDiv.className = 'ev-title';
-        titleDiv.textContent = escapeText(ev.title);
-        card.appendChild(timeDiv);
-        card.appendChild(titleDiv);
-        container.appendChild(card);
-      };
+      function byStart(a, b) {
+        var ka = a.s.date + ' ' + (a.s.time || '00:00');
+        var kb = b.s.date + ' ' + (b.s.time || '00:00');
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      }
+      todayList.sort(byStart);
+      nextList.sort(byStart);
 
       if (!todayList.length) {
-        const empty = document.createElement('div');
-        empty.className = 'ev-time';
-        empty.textContent = 'Sin eventos programados para hoy.';
-        todayEl.appendChild(empty);
+        emptyNote(todayEl, 'Sin eventos programados para hoy.');
       } else {
-        todayList.forEach(ev => appendEv(todayEl, ev));
+        todayList.forEach(function (it) {
+          var label;
+          if (it.ev.allDay || !it.s.hasTime) {
+            label = 'Todo el día';
+          } else {
+            label = it.s.time;
+            if (it.e && it.e.date === it.s.date && it.e.time) label += ' – ' + it.e.time;
+          }
+          appendEvent(todayEl, label, it.ev.title);
+        });
       }
 
       if (!nextList.length) {
-        const empty = document.createElement('div');
-        empty.className = 'ev-time';
-        empty.textContent = 'Sin eventos próximos en los siguientes 7 días.';
-        upEl.appendChild(empty);
+        emptyNote(upEl, 'Sin eventos próximos en los siguientes 7 días.');
       } else {
-        nextList.forEach(ev => appendEv(upEl, ev));
+        nextList.forEach(function (it) {
+          var label = shortDateLabel(it.s.date);
+          label += (it.ev.allDay || !it.s.hasTime) ? ' · Todo el día' : ' · ' + it.s.time;
+          appendEvent(upEl, label, it.ev.title);
+        });
       }
     }
 
-    function getCurrentMondayIso(nowDate) {
-      const mp = getMadridParts(nowDate);
-      const utcMidday = new Date(Date.UTC(mp.year, mp.month - 1, mp.day, 12, 0, 0));
-      const day = utcMidday.getUTCDay();
-      const diff = day === 0 ? -6 : 1 - day;
-      utcMidday.setUTCDate(utcMidday.getUTCDate() + diff);
-      const y = utcMidday.getUTCFullYear();
-      const m = String(utcMidday.getUTCMonth() + 1).padStart(2, '0');
-      const d = String(utcMidday.getUTCDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
     function renderMenu() {
-      const { isoDate, now } = formatNowMadrid();
-      const menu = Array.isArray(state.data.menu) ? state.data.menu : [];
-      document.getElementById('menuDatePill').textContent = isoDate;
+      var now = new Date();
+      var isoDate = madridParts(now).isoDate;
+      var menu = (Array.isArray(state.data.menu) ? state.data.menu : []).map(function (r) {
+        return {
+          fecha: normDate(r.fecha),
+          desayuno: r.desayuno,
+          comida: r.comida,
+          cena: r.cena
+        };
+      });
+      $('menuDatePill').textContent = shortDateLabel(isoDate);
 
-      const todayRow = menu.find(r => r.fecha === isoDate) || {
-        fecha: isoDate,
-        desayuno: 'Sin menú definido para hoy',
-        comida: 'Sin menú definido para hoy',
-        cena: 'Sin menú definido para hoy'
-      };
+      var todayRow = null;
+      menu.forEach(function (r) { if (r.fecha === isoDate) todayRow = r; });
+      if (!todayRow) {
+        todayRow = {
+          fecha: isoDate,
+          desayuno: 'Sin menú definido para hoy',
+          comida: 'Sin menú definido para hoy',
+          cena: 'Sin menú definido para hoy'
+        };
+      }
 
-      const cardsEl = document.getElementById('todayMenuCards');
+      var cardsEl = $('todayMenuCards');
       cardsEl.innerHTML = '';
-      [
-        ['Desayuno', todayRow.desayuno],
-        ['Comida', todayRow.comida],
-        ['Cena', todayRow.cena]
-      ].forEach(([label, text]) => {
-        const c = document.createElement('div');
+      [['Desayuno', todayRow.desayuno], ['Comida', todayRow.comida], ['Cena', todayRow.cena]].forEach(function (pair) {
+        var c = document.createElement('div');
         c.className = 'meal-card';
-        const l = document.createElement('div');
+        var l = document.createElement('div');
         l.className = 'meal-label';
-        l.textContent = label;
-        const t = document.createElement('div');
+        l.textContent = pair[0];
+        var t = document.createElement('div');
         t.className = 'meal-text';
-        t.textContent = escapeText(text);
+        t.textContent = String(pair[1] == null ? '' : pair[1]);
         c.appendChild(l);
         c.appendChild(t);
         cardsEl.appendChild(c);
       });
 
-      const mondayIso = getCurrentMondayIso(now);
-      const weekBody = document.getElementById('weekMenuBody');
-      const monthBody = document.getElementById('monthMenuBody');
+      var mondayIso = getCurrentMondayIso(now);
+      var mondayMs = Date.parse(mondayIso + 'T00:00:00Z');
+      var weekBody = $('weekMenuBody');
+      var monthBody = $('monthMenuBody');
       weekBody.innerHTML = '';
       monthBody.innerHTML = '';
 
-      menu.forEach(r => {
-        const makeRow = (highlightToday) => {
-          const tr = document.createElement('tr');
-          if (highlightToday && r.fecha === isoDate) tr.className = 'is-today';
-          [r.fecha, r.desayuno, r.comida, r.cena].forEach(val => {
-            const td = document.createElement('td');
-            td.textContent = escapeText(val);
-            tr.appendChild(td);
-          });
-          return tr;
-        };
+      function makeRow(r, highlightToday) {
+        var tr = document.createElement('tr');
+        if (highlightToday && r.fecha === isoDate) tr.className = 'is-today';
+        [shortDateLabel(r.fecha), r.desayuno, r.comida, r.cena].forEach(function (val) {
+          var td = document.createElement('td');
+          td.textContent = String(val == null ? '' : val);
+          tr.appendChild(td);
+        });
+        return tr;
+      }
 
-        monthBody.appendChild(makeRow(false));
-        if (r.fecha >= mondayIso) {
-          const diffDays = (new Date(r.fecha + 'T00:00:00Z') - new Date(mondayIso + 'T00:00:00Z')) / 86400000;
-          if (diffDays >= 0 && diffDays < 7) {
-            weekBody.appendChild(makeRow(true));
-          }
-        }
+      menu.forEach(function (r) {
+        monthBody.appendChild(makeRow(r, false));
+        var diffDays = (Date.parse(r.fecha + 'T00:00:00Z') - mondayMs) / 86400000;
+        if (diffDays >= 0 && diffDays < 7) weekBody.appendChild(makeRow(r, true));
       });
     }
 
-    function renderShop() {
-      const { now } = formatNowMadrid();
-      const mondayIso = getCurrentMondayIso(now);
-      document.getElementById('shopWeekPill').textContent = `Semana del ${mondayIso}`;
+    function effectiveDone(item) {
+      return state.pendingShop.has(item.id) ? state.pendingShop.get(item.id) : Boolean(item.comprado);
+    }
 
-      const allItems = Array.isArray(state.data.compra) ? state.data.compra : [];
-      const weekItems = allItems.filter(it => it.semana_lunes === mondayIso);
-      const listEl = document.getElementById('shopList');
+    function renderShop() {
+      if (!state.data) return;
+      var mondayIso = getCurrentMondayIso(new Date());
+      $('shopWeekPill').textContent = 'Semana del ' + shortDateLabel(mondayIso);
+
+      var allItems = Array.isArray(state.data.compra) ? state.data.compra : [];
+      var weekItems = allItems.filter(function (it) { return normDate(it.semana_lunes) === mondayIso; });
+      var listEl = $('shopList');
       listEl.innerHTML = '';
 
       if (!weekItems.length) {
-        const p = document.createElement('div');
-        p.className = 'ev-time';
-        p.textContent = `No hay artículos cargados para la semana ${mondayIso}.`;
-        listEl.appendChild(p);
+        emptyNote(listEl, 'No hay artículos cargados para esta semana.');
         return;
       }
 
-      weekItems.forEach(item => {
-        const isPending = state.pendingShopIds.has(item.id);
-        const row = document.createElement('div');
-        row.className = 'shop-item' + (item.comprado ? ' done' : '');
+      weekItems.forEach(function (item) {
+        var done = effectiveDone(item);
+        var row = document.createElement('div');
+        row.className = 'shop-item' + (done ? ' done' : '');
 
-        const left = document.createElement('div');
+        var left = document.createElement('div');
         left.className = 'shop-left';
 
-        const chk = document.createElement('div');
+        var chk = document.createElement('div');
         chk.className = 'chk';
-        chk.textContent = item.comprado ? '✓' : '';
+        chk.textContent = done ? '✓' : '';
 
-        const name = document.createElement('div');
+        var name = document.createElement('div');
         name.className = 'shop-name';
-        name.textContent = escapeText(item.producto);
+        name.textContent = String(item.producto == null ? '' : item.producto);
 
-        if (isPending) {
-          const st = document.createElement('span');
+        if (state.pendingShop.has(item.id)) {
+          var st = document.createElement('span');
           st.className = 'shop-state';
           st.textContent = 'guardando...';
           name.appendChild(st);
@@ -1003,14 +1139,14 @@
         left.appendChild(chk);
         left.appendChild(name);
 
-        const qty = document.createElement('div');
+        var qty = document.createElement('div');
         qty.className = 'shop-qty';
-        qty.textContent = escapeText(item.cantidad);
+        qty.textContent = String(item.cantidad == null ? '' : item.cantidad);
 
         row.appendChild(left);
         row.appendChild(qty);
 
-        row.addEventListener('click', (ev) => {
+        row.addEventListener('click', function (ev) {
           ev.stopPropagation();
           setPaused(true);
           toggleShopItem(item);
@@ -1021,205 +1157,239 @@
     }
 
     async function toggleShopItem(item) {
-      if (state.pendingShopIds.has(item.id)) return;
-      const targetState = !Boolean(item.comprado);
-      state.pendingShopIds.add(item.id);
-      item.comprado = targetState;
+      if (state.pendingShop.has(item.id)) return;
+      var target = !effectiveDone(item);
+      state.pendingShop.set(item.id, target);
       renderShop();
 
+      var failed = false;
       try {
-        const res = await postApi({
-          action: 'toggleCompra',
-          id: item.id,
-          comprado: targetState
-        });
-        item.comprado = Boolean(res.comprado);
-      } catch (_) {
-        await fetchDashboard(true);
+        var res = await postApi({ action: 'toggleCompra', id: item.id, comprado: target });
+        var confirmed = (res && typeof res.comprado === 'boolean') ? res.comprado : target;
+        // Aplicar sobre la lista ACTUAL (un refresco pudo reemplazar los objetos)
+        var list = (state.data && Array.isArray(state.data.compra)) ? state.data.compra : [];
+        list.forEach(function (it) { if (it.id === item.id) it.comprado = confirmed; });
+      } catch (err) {
+        failed = true;
+        flash('No se pudo guardar: ' + err.message);
       } finally {
-        state.pendingShopIds.delete(item.id);
+        state.pendingShop.delete(item.id); // si falló, vuelve al valor del servidor (rollback)
         renderShop();
       }
+      if (failed) fetchDashboard(true);
+    }
+
+    /* ---------- Fotos ---------- */
+    function getFotos() {
+      return (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
     }
 
     function updatePhotoCounter() {
-      const fotos = (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
-      document.getElementById('photoCounter').textContent =
-        fotos.length ? `${(state.photoIndex % fotos.length) + 1} / ${fotos.length}` : '0 fotos';
+      var fotos = getFotos();
+      $('photoCounter').textContent = fotos.length
+        ? ((state.photoIndex % fotos.length) + 1) + ' / ' + fotos.length
+        : '0 fotos';
     }
 
-    function base64ToBlobUrl(dataUrl) {
-      const parts = String(dataUrl || '').split(',');
-      if (parts.length !== 2) return null;
-      const mimeMatch = parts[0].match(/data:([^;]+);base64/);
-      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-      const bin = atob(parts[1]);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      const blob = new Blob([bytes], { type: mime });
-      return URL.createObjectURL(blob);
+    function dataUrlToBlobUrl(dataUrl) {
+      var s = String(dataUrl || '');
+      var comma = s.indexOf(',');
+      if (comma < 0) return null;
+      var mimeMatch = s.slice(0, comma).match(/data:([^;]+);base64/);
+      var mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      var bin = atob(s.slice(comma + 1));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime }));
     }
 
     function revokeBlobUrl(url) {
-      if (url && url.startsWith('blob:')) {
+      if (url && url.indexOf('blob:') === 0) {
         try { URL.revokeObjectURL(url); } catch (_) {}
       }
     }
 
+    function releasePhoto() {
+      var img = $('photoImg');
+      img.removeAttribute('src');
+      revokeBlobUrl(state.activeBlobUrl);
+      state.activeBlobUrl = null;
+      state.shownPhotoId = null;
+      state.nextPhoto = null;
+      state.preloadingId = null;
+    }
+
+    function preloadNextPhoto(fotos) {
+      var nextMeta = fotos[(state.photoIndex + 1) % fotos.length];
+      if (!nextMeta || fotos.length < 2) return;
+      if (state.preloadingId === nextMeta.id) return;
+      if (state.nextPhoto && state.nextPhoto.id === nextMeta.id) return;
+      state.preloadingId = nextMeta.id;
+      postApi({ action: 'foto', id: nextMeta.id }, PHOTO_TIMEOUT_MS)
+        .then(function (p) { state.nextPhoto = { id: nextMeta.id, payload: p }; })
+        .catch(function () {})
+        .then(function () { state.preloadingId = null; });
+    }
+
     async function ensurePhotoDisplayed() {
-      const fotos = (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
-      if (!fotos.length || state.loadingPhoto) return;
+      var fotos = getFotos();
+      var cap = $('photoCaption');
+      if (!fotos.length) { cap.textContent = 'No hay fotos en la carpeta'; updatePhotoCounter(); return; }
+      if (state.loadingPhoto || isNightActive()) return;
+
+      var meta = fotos[state.photoIndex % fotos.length];
+      updatePhotoCounter();
+      if (state.shownPhotoId === meta.id && state.activeBlobUrl) return;
 
       state.loadingPhoto = true;
       try {
-        const currentMeta = fotos[state.photoIndex % fotos.length];
-        let payload = null;
-
-        if (state.nextPhotoCache && state.nextPhotoCache.id === currentMeta.id) {
-          payload = state.nextPhotoCache;
-          state.nextPhotoCache = null;
+        var payload;
+        if (state.nextPhoto && state.nextPhoto.id === meta.id) {
+          payload = state.nextPhoto.payload;
+          state.nextPhoto = null;
         } else {
-          payload = await postApi({ action: 'foto', id: currentMeta.id });
+          payload = await postApi({ action: 'foto', id: meta.id }, PHOTO_TIMEOUT_MS);
         }
 
-        const nextBlobUrl = base64ToBlobUrl(payload.dataUrl);
-        if (nextBlobUrl) {
-          const img = document.getElementById('photoImg');
-          img.src = nextBlobUrl;
-          revokeBlobUrl(state.activeBlobUrl);
-          state.activeBlobUrl = nextBlobUrl;
-          document.getElementById('photoCaption').textContent = escapeText(payload.name || currentMeta.name);
-          updatePhotoCounter();
-        }
+        var blobUrl = dataUrlToBlobUrl(payload.dataUrl);
+        if (!blobUrl) throw new Error('imagen no válida');
 
-        const nextIdx = (state.photoIndex + 1) % fotos.length;
-        const nextMeta = fotos[nextIdx];
-        if (nextMeta && (!state.nextPhotoCache || state.nextPhotoCache.id !== nextMeta.id)) {
-          postApi({ action: 'foto', id: nextMeta.id })
-            .then(p => { state.nextPhotoCache = p; })
-            .catch(() => {});
-        }
+        var img = $('photoImg');
+        var old = state.activeBlobUrl;
+        img.onerror = function () {
+          cap.textContent = 'No se pudo mostrar la foto';
+          state.shownPhotoId = null;
+        };
+        img.src = blobUrl;
+        revokeBlobUrl(old);
+        state.activeBlobUrl = blobUrl;
+        state.shownPhotoId = meta.id;
+        cap.textContent = String(payload.name || meta.name || '');
+        payload = null;
+
+        preloadNextPhoto(fotos);
       } catch (err) {
-        document.getElementById('photoCaption').textContent = `Foto no disponible (${err.message})`;
+        cap.textContent = 'Foto no disponible (' + err.message + ')';
       } finally {
         state.loadingPhoto = false;
       }
     }
 
-    function advancePhoto() {
-      const fotos = (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
-      if (!fotos.length) return;
-      state.photoIndex = (state.photoIndex + 1) % fotos.length;
-      ensurePhotoDisplayed();
-    }
-
+    /* ---------- Ajustes ---------- */
     function openSettings() {
       setPaused(true);
-      document.getElementById('cfgUrl').value = cfg.url || '';
-      document.getElementById('cfgToken').value = cfg.token || '';
-      document.getElementById('cfgRotateSec').value = cfg.rotateSec || 35;
-      document.getElementById('cfgNightStart').value = cfg.nightStart || '23:30';
-      document.getElementById('cfgNightEnd').value = cfg.nightEnd || '07:00';
-      document.getElementById('settingsModal').classList.add('open');
+      $('cfgUrl').value = cfg.url || '';
+      $('cfgToken').value = cfg.token || '';
+      $('cfgRotateSec').value = cfg.rotateSec || 35;
+      $('cfgNightStart').value = cfg.nightStart || '23:30';
+      $('cfgNightEnd').value = cfg.nightEnd || '07:00';
+      $('settingsModal').classList.add('open');
     }
 
     function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
+      $('settingsModal').classList.remove('open');
     }
 
-    document.getElementById('stage').addEventListener('click', () => {
-      if (!state.paused) {
-        setPaused(true);
-      }
+    /* ---------- Eventos ---------- */
+    $('stage').addEventListener('click', function () {
+      if (!state.paused) setPaused(true);
     });
 
-    document.getElementById('nightOverlay').addEventListener('click', () => {
-      state.nightAwakeUntil = Date.now() + 60 * 1000;
+    $('nightOverlay').addEventListener('click', function () {
+      state.nightAwakeUntil = Date.now() + NIGHT_AWAKE_MS;
+      $('nightOverlay').classList.remove('visible');
       setPaused(true);
-      updateClockAndNight();
+      tick();
       fetchDashboard(true);
+      showSlide(state.slideIdx);
     });
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn) {
+      btn.addEventListener('click', function (e) {
         e.stopPropagation();
         setPaused(true);
-        showSlide(Number(btn.dataset.goto));
+        showSlide(Number(btn.getAttribute('data-goto')));
       });
     });
 
-    document.getElementById('resumeBtn').addEventListener('click', (e) => {
+    $('resumeBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       setPaused(false);
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', (e) => {
+    $('refreshBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       fetchDashboard(false);
       if (state.slideIdx === 3) ensurePhotoDisplayed();
     });
 
-    document.getElementById('settingsBtn').addEventListener('click', (e) => {
+    $('settingsBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       openSettings();
     });
 
-    document.getElementById('settingsCard').addEventListener('click', (e) => {
+    $('settingsCard').addEventListener('click', function (e) {
       e.stopPropagation();
     });
 
-    document.getElementById('settingsModal').addEventListener('click', () => {
+    $('settingsModal').addEventListener('click', function () {
       closeSettings();
     });
 
-    document.getElementById('closeSettingsBtn').addEventListener('click', (e) => {
+    $('closeSettingsBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       closeSettings();
     });
 
-    document.getElementById('saveSettingsBtn').addEventListener('click', async (e) => {
+    $('saveSettingsBtn').addEventListener('click', async function (e) {
       e.stopPropagation();
+      var url = $('cfgUrl').value.trim();
+      if (url && !/\/exec$/.test(url)) {
+        flash('La URL debe terminar en /exec');
+        return;
+      }
       saveCfg({
-        url: document.getElementById('cfgUrl').value.trim(),
-        token: document.getElementById('cfgToken').value.trim(),
-        rotateSec: Math.max(10, Number(document.getElementById('cfgRotateSec').value) || 35),
-        nightStart: document.getElementById('cfgNightStart').value || '23:30',
-        nightEnd: document.getElementById('cfgNightEnd').value || '07:00'
+        url: url,
+        token: $('cfgToken').value.trim(),
+        rotateSec: Math.max(10, Number($('cfgRotateSec').value) || 35),
+        nightStart: $('cfgNightStart').value || '23:30',
+        nightEnd: $('cfgNightEnd').value || '07:00'
       });
       closeSettings();
       setPaused(false);
+      state.lastSyncMs = 0;
+      state.offline = false;
+      refreshBadge();
       await fetchDashboard(false);
       showSlide(0);
     });
 
-    updateClockAndNight();
-    setInterval(updateClockAndNight, 15000);
+    // Al volver de reposo / cambio de pestaña: refrescar si los datos están viejos
+    function onVisible() {
+      if (document.hidden) return;
+      tick();
+      if (configured() && Date.now() - state.lastSyncMs > STALE_MS) fetchDashboard(true);
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
 
-    setInterval(() => {
-      if (state.paused || isNightTime(new Date()) || !cfg.url || !cfg.token) return;
-      const nextSlide = (state.slideIdx + 1) % 4;
-      if (nextSlide === 3) {
-        advancePhoto();
-      }
-      showSlide(nextSlide);
-    }, Math.max(10, cfg.rotateSec || 35) * 1000);
+    /* ---------- Arranque ---------- */
+    refreshBadge();
+    tick();
+    setInterval(tick, 15000);
+    scheduleRotation();
 
-    setInterval(() => {
-      fetchDashboard(true);
-    }, DASHBOARD_POLL_MS);
-
-    setInterval(() => {
-      if (state.slideIdx === 2 && !isNightTime(new Date())) {
-        fetchDashboard(true);
-      }
+    setInterval(function () { fetchDashboard(true); }, DASHBOARD_POLL_MS);
+    setInterval(function () {
+      if (state.slideIdx === 2) fetchDashboard(true);
     }, SHOP_POLL_MS);
 
-    if (!cfg.url || !cfg.token) {
+    if (!configured()) {
       openSettings();
     } else {
       fetchDashboard(false);
     }
+  })();
   </script>
 </body>
 </html>
