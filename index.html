@@ -123,14 +123,18 @@
 
     .slide.active { display: block; }
 
-    .slide-title {
-      font-size: 22px;
-      font-weight: 700;
+    .slide-header {
       margin: 0 0 14px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
+    }
+
+    .slide-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
     }
 
     .title-actions {
@@ -528,9 +532,11 @@
     .modal-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       margin-top: 16px;
     }
     .modal-actions > * + * { margin-left: 10px; }
+    .modal-actions .btn-left { margin-right: auto; margin-left: 0; }
 
     @media (max-width: 820px) {
       .cal-grid, .menu-today, .shop-grid { grid-template-columns: 1fr; }
@@ -553,14 +559,14 @@
     <main class="stage" id="stage">
       <!-- Slide 0: Calendario -->
       <section class="slide active" data-slide="0">
-        <h2 class="slide-title">
-          <span>Calendario familiar</span>
+        <div class="slide-header">
+          <h2 class="slide-title">Calendario familiar</h2>
           <div class="title-actions">
             <button type="button" class="mini-btn active-view" data-calview="split">Hoy + 7d</button>
             <button type="button" class="mini-btn" data-calview="week">Semana</button>
             <button type="button" class="mini-btn" data-calview="month">Mes</button>
           </div>
-        </h2>
+        </div>
         <div class="cal-grid" id="calSplitView">
           <div class="panel">
             <h3>Hoy</h3>
@@ -576,13 +582,13 @@
 
       <!-- Slide 1: Menú -->
       <section class="slide" data-slide="1">
-        <h2 class="slide-title">
-          <span>Menú del día</span>
+        <div class="slide-header">
+          <h2 class="slide-title">Menú del día</h2>
           <div class="title-actions">
             <button type="button" class="mini-btn" id="resetMenuDayBtn" style="display:none;">Volver a hoy</button>
             <span class="sub-pill" id="menuDatePill">--</span>
           </div>
-        </h2>
+        </div>
         <div class="menu-today" id="todayMenuCards"></div>
         <table class="week-table">
           <thead>
@@ -613,23 +619,23 @@
 
       <!-- Slide 2: Lista de la compra -->
       <section class="slide" data-slide="2">
-        <h2 class="slide-title">
-          <span>Lista de la compra</span>
+        <div class="slide-header">
+          <h2 class="slide-title">Lista de la compra</h2>
           <span class="sub-pill" id="shopWeekPill">Semana --</span>
-        </h2>
+        </div>
         <div class="shop-grid" id="shopList"></div>
       </section>
 
       <!-- Slide 3: Fotos -->
       <section class="slide" data-slide="3">
-        <h2 class="slide-title">
-          <span>Recuerdos de viaje</span>
+        <div class="slide-header">
+          <h2 class="slide-title">Recuerdos de viaje</h2>
           <div class="title-actions">
             <button type="button" class="mini-btn" id="prevPhotoBtn">Anterior</button>
             <button type="button" class="mini-btn" id="nextPhotoBtn">Siguiente</button>
             <span class="sub-pill" id="photoCounter">--</span>
           </div>
-        </h2>
+        </div>
         <div class="photo-stage">
           <img id="photoImg" alt="Foto familiar" />
           <div class="photo-caption" id="photoCaption">Esperando foto...</div>
@@ -685,6 +691,7 @@
         <input id="cfgNightEnd" type="time" />
       </div>
       <div class="modal-actions">
+        <button type="button" id="reloadAppBtn" class="btn-left">Recargar app</button>
         <button type="button" id="closeSettingsBtn">Cancelar</button>
         <button type="button" id="saveSettingsBtn" class="primary">Guardar y conectar</button>
       </div>
@@ -715,6 +722,12 @@
       nightStart: '23:30',
       nightEnd: '07:00'
     };
+
+    function hardReloadApp() {
+      var cleanSearch = window.location.search.replace(/([?&])v=\d+/g, '').replace(/^&/, '?').replace(/\?$/, '');
+      var target = window.location.pathname + (cleanSearch ? cleanSearch + '&' : '?') + 'v=' + Date.now();
+      window.location.replace(target);
+    }
 
     function $(id) { return document.getElementById(id); }
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -894,7 +907,7 @@
       state.wasSched = sched;
 
       if (mp.isoDate !== state.loadedDay && mp.hour >= 4 && !state.paused && state.pendingShop.size === 0) {
-        window.location.reload();
+        hardReloadApp();
         return;
       }
 
@@ -940,10 +953,6 @@
 
     function rotateTick() {
       if (state.paused || isNightActive() || !configured()) return;
-      if (state.slideIdx === 3) {
-        var fotos = getFotos();
-        if (fotos.length > 1) return;
-      }
       var next = (state.slideIdx + 1) % TOTAL_SLIDES;
       if (next === 3) state.photoIndex += 1;
       showSlide(next);
@@ -1543,6 +1552,11 @@
     $('closeSettingsBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       closeSettings();
+    });
+
+    $('reloadAppBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      hardReloadApp();
     });
 
     $('saveSettingsBtn').addEventListener('click', async function (e) {
