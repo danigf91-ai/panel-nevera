@@ -11,12 +11,6 @@
   <meta name="theme-color" content="#0c1015" />
   <title>Panel Nevera</title>
   <style>
-    /*
-      Compatibilidad Safari 14.0 (iPadOS 14.4.2):
-      - NO se usa "inset" (Safari >= 14.1) -> top/right/bottom/left.
-      - NO se usa "gap" en flexbox (Safari >= 14.1) -> márgenes. "gap" solo en grid.
-      - user-select con prefijo -webkit-.
-    */
     :root {
       --bg: #0c1015;
       --surface: #151b23;
@@ -136,7 +130,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
     }
+
+    .title-actions {
+      display: flex;
+      align-items: center;
+    }
+    .title-actions > * + * { margin-left: 8px; }
 
     .sub-pill {
       font-size: 13px;
@@ -147,12 +148,49 @@
       border-radius: 8px;
     }
 
+    .mini-btn {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .mini-btn.active-view {
+      background: var(--accent);
+      color: #041018;
+      border-color: transparent;
+    }
+
+    /* Calendario */
     .cal-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
       grid-gap: 18px;
       gap: 18px;
-      min-height: calc(100% - 44px);
+      min-height: calc(100% - 48px);
+    }
+
+    .cal-month-list {
+      display: block;
+    }
+
+    .cal-day-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .cal-day-group.is-today {
+      border-color: var(--accent);
+    }
+
+    .cal-day-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      text-transform: capitalize;
     }
 
     .panel {
@@ -170,9 +208,7 @@
       color: var(--accent);
     }
 
-    .ev-list {
-      display: block;
-    }
+    .ev-list { display: block; }
     .ev-list > * + * { margin-top: 10px; }
 
     .ev-item {
@@ -194,6 +230,7 @@
       word-break: break-word;
     }
 
+    /* Menú */
     .menu-today {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -207,6 +244,10 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
+    }
+
+    .meal-card.zoomed {
+      border-color: var(--accent-2);
     }
 
     .meal-label {
@@ -246,11 +287,16 @@
       font-weight: 600;
     }
 
-    .week-table tr.is-today td { background: rgba(56, 189, 248, 0.1); }
+    .week-table tbody tr {
+      cursor: pointer;
+    }
 
-    .month-list { display: none; margin-top: 14px; }
-    .paused .month-list { display: block; }
+    .week-table tbody tr.is-today td { background: rgba(56, 189, 248, 0.1); }
+    .week-table tbody tr.is-selected td { background: rgba(34, 197, 94, 0.16); }
 
+    .month-list { display: block; margin-top: 16px; }
+
+    /* Lista de la compra */
     .shop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -317,8 +363,9 @@
       margin-left: 6px;
     }
 
+    /* Fotos */
     .photo-stage {
-      height: calc(100% - 44px);
+      height: calc(100% - 48px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -392,7 +439,6 @@
 
     button.active-tab { outline: 2px solid var(--accent); }
 
-    /* Capas a pantalla completa: top/right/bottom/left, NO "inset" (Safari < 14.1) */
     .night-overlay {
       display: none;
       position: fixed;
@@ -465,7 +511,6 @@
       margin-bottom: 4px;
     }
 
-    /* Los inputs necesitan user-select: text, o Safari no deja escribir */
     .field input {
       width: 100%;
       padding: 10px 12px;
@@ -506,12 +551,17 @@
     </header>
 
     <main class="stage" id="stage">
+      <!-- Slide 0: Calendario -->
       <section class="slide active" data-slide="0">
         <h2 class="slide-title">
           <span>Calendario familiar</span>
-          <span class="sub-pill">Hoy y próximos 7 días</span>
+          <div class="title-actions">
+            <button type="button" class="mini-btn active-view" data-calview="split">Hoy + 7d</button>
+            <button type="button" class="mini-btn" data-calview="week">Semana</button>
+            <button type="button" class="mini-btn" data-calview="month">Mes</button>
+          </div>
         </h2>
-        <div class="cal-grid">
+        <div class="cal-grid" id="calSplitView">
           <div class="panel">
             <h3>Hoy</h3>
             <div class="ev-list" id="todayEvents"></div>
@@ -521,12 +571,17 @@
             <div class="ev-list" id="upcomingEvents"></div>
           </div>
         </div>
+        <div class="cal-month-list" id="calGroupedView" style="display:none;"></div>
       </section>
 
+      <!-- Slide 1: Menú -->
       <section class="slide" data-slide="1">
         <h2 class="slide-title">
           <span>Menú del día</span>
-          <span class="sub-pill" id="menuDatePill">--</span>
+          <div class="title-actions">
+            <button type="button" class="mini-btn" id="resetMenuDayBtn" style="display:none;">Volver a hoy</button>
+            <span class="sub-pill" id="menuDatePill">--</span>
+          </div>
         </h2>
         <div class="menu-today" id="todayMenuCards"></div>
         <table class="week-table">
@@ -541,7 +596,7 @@
           <tbody id="weekMenuBody"></tbody>
         </table>
         <div class="month-list" id="monthMenuContainer">
-          <h3 style="margin: 16px 0 8px 0; color: var(--muted); font-size: 14px;">Mes completo (visible en pausa)</h3>
+          <h3 style="margin: 16px 0 8px 0; color: var(--muted); font-size: 14px;">Mes completo (toca cualquier día para hacer zoom)</h3>
           <table class="week-table">
             <thead>
               <tr>
@@ -556,6 +611,7 @@
         </div>
       </section>
 
+      <!-- Slide 2: Lista de la compra -->
       <section class="slide" data-slide="2">
         <h2 class="slide-title">
           <span>Lista de la compra</span>
@@ -564,10 +620,15 @@
         <div class="shop-grid" id="shopList"></div>
       </section>
 
+      <!-- Slide 3: Fotos -->
       <section class="slide" data-slide="3">
         <h2 class="slide-title">
           <span>Recuerdos de viaje</span>
-          <span class="sub-pill" id="photoCounter">--</span>
+          <div class="title-actions">
+            <button type="button" class="mini-btn" id="prevPhotoBtn">Anterior</button>
+            <button type="button" class="mini-btn" id="nextPhotoBtn">Siguiente</button>
+            <span class="sub-pill" id="photoCounter">--</span>
+          </div>
         </h2>
         <div class="photo-stage">
           <img id="photoImg" alt="Foto familiar" />
@@ -612,6 +673,10 @@
         <input id="cfgRotateSec" type="number" min="10" max="300" step="5" />
       </div>
       <div class="field">
+        <label for="cfgPhotoSec">Segundos entre fotos en el carrusel</label>
+        <input id="cfgPhotoSec" type="number" min="5" max="120" step="1" />
+      </div>
+      <div class="field">
         <label for="cfgNightStart">Inicio modo noche (HH:MM)</label>
         <input id="cfgNightStart" type="time" />
       </div>
@@ -646,6 +711,7 @@
       url: '',
       token: '',
       rotateSec: 35,
+      photoSec: 12,
       nightStart: '23:30',
       nightEnd: '07:00'
     };
@@ -653,7 +719,6 @@
     function $(id) { return document.getElementById(id); }
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-    /* ---------- Config ---------- */
     function loadCfg() {
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
@@ -672,7 +737,6 @@
 
     function configured() { return Boolean(cfg.url && cfg.token); }
 
-    /* ---------- Fechas (Europe/Madrid) ---------- */
     var partsFmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
@@ -683,11 +747,14 @@
     var shortDateFmt = new Intl.DateTimeFormat('es-ES', {
       timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short'
     });
+    var fullDayFmt = new Intl.DateTimeFormat('es-ES', {
+      timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long'
+    });
 
     function madridParts(d) {
       var m = {};
       partsFmt.formatToParts(d).forEach(function (p) { m[p.type] = p.value; });
-      var hour = Number(m.hour) % 24; // algunos motores devuelven "24" a medianoche
+      var hour = Number(m.hour) % 24;
       var minute = Number(m.minute);
       return {
         year: Number(m.year),
@@ -705,8 +772,6 @@
       return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : s;
     }
 
-    // Acepta "2026-12-05", "2026-12-05T10:00:00" (hora local de Madrid)
-    // y también ISO con Z u offset (se convierte a Madrid).
     function evParts(str) {
       var s = String(str == null ? '' : str);
       var hasTime = s.indexOf('T') > -1;
@@ -724,6 +789,12 @@
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
       if (!m) return isoDate;
       return shortDateFmt.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)));
+    }
+
+    function fullDayLabel(isoDate) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+      if (!m) return isoDate;
+      return fullDayFmt.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)));
     }
 
     function getCurrentMondayIso(nowDate) {
@@ -749,12 +820,14 @@
       return cur >= startMin || cur < endMin;
     }
 
-    /* ---------- Estado ---------- */
     var state = {
       slideIdx: 0,
+      calView: 'split',
+      selectedMenuDate: null,
       paused: false,
       pauseTimer: null,
       rotTimer: null,
+      photoTimer: null,
       retryTimer: null,
       nightAwakeUntil: 0,
       wasSched: false,
@@ -766,10 +839,10 @@
       photoIndex: 0,
       shownPhotoId: null,
       activeBlobUrl: null,
-      nextPhoto: null,       // { id, payload }
+      nextPhoto: null,
       preloadingId: null,
       loadingPhoto: false,
-      pendingShop: new Map(), // id -> estado objetivo (boolean)
+      pendingShop: new Map(),
       isFetching: false
     };
 
@@ -800,7 +873,6 @@
       }
     }
 
-    /* ---------- Reloj, modo noche y mantenimiento ---------- */
     function tick() {
       var now = new Date();
       var mp = madridParts(now);
@@ -812,7 +884,7 @@
       $('nightOverlay').classList.toggle('visible', sched && Date.now() > state.nightAwakeUntil);
 
       if (sched && !state.wasSched) {
-        releasePhoto(); // libera memoria durante la noche
+        releasePhoto();
       }
       if (!sched && state.wasSched) {
         setPaused(false);
@@ -821,7 +893,6 @@
       }
       state.wasSched = sched;
 
-      // Recarga diaria de la página (>= 04:00) para evitar degradación tras semanas encendido
       if (mp.isoDate !== state.loadedDay && mp.hour >= 4 && !state.paused && state.pendingShop.size === 0) {
         window.location.reload();
         return;
@@ -830,7 +901,6 @@
       updateSyncLabel();
     }
 
-    /* ---------- Pausa y navegación ---------- */
     function setPaused(paused) {
       state.paused = paused;
       $('app').classList.toggle('paused', paused);
@@ -839,7 +909,10 @@
       if (paused) {
         state.pauseTimer = setTimeout(function () { setPaused(false); }, PAUSE_TIMEOUT_MS);
       } else {
-        scheduleRotation(); // al reanudar, el contador de rotación empieza de cero
+        state.selectedMenuDate = null;
+        if (state.data) renderMenu();
+        scheduleRotation();
+        schedulePhotoCarousel();
       }
     }
 
@@ -855,6 +928,8 @@
         btn.classList.toggle('active-tab', i === state.slideIdx);
       });
 
+      schedulePhotoCarousel();
+
       if (!configured() || isNightActive()) return;
       if (state.slideIdx === 2) {
         fetchDashboard(true);
@@ -865,8 +940,12 @@
 
     function rotateTick() {
       if (state.paused || isNightActive() || !configured()) return;
+      if (state.slideIdx === 3) {
+        var fotos = getFotos();
+        if (fotos.length > 1) return;
+      }
       var next = (state.slideIdx + 1) % TOTAL_SLIDES;
-      if (next === 3) state.photoIndex += 1; // una foto nueva cada vez que se llega a la slide
+      if (next === 3) state.photoIndex += 1;
       showSlide(next);
     }
 
@@ -878,7 +957,20 @@
       }, Math.max(10, Number(cfg.rotateSec) || 35) * 1000);
     }
 
-    /* ---------- API ---------- */
+    function schedulePhotoCarousel() {
+      clearTimeout(state.photoTimer);
+      if (state.paused || isNightActive() || !configured() || state.slideIdx !== 3) return;
+      var fotos = getFotos();
+      if (fotos.length < 2) return;
+
+      var sec = Math.max(5, Number(cfg.photoSec) || 12);
+      state.photoTimer = setTimeout(function () {
+        if (state.paused || isNightActive() || state.slideIdx !== 3) return;
+        stepPhoto(1, true);
+        schedulePhotoCarousel();
+      }, sec * 1000);
+    }
+
     async function postApi(payload, timeoutMs) {
       if (!configured()) throw new Error('Configura URL y Token en Ajustes');
 
@@ -927,6 +1019,7 @@
         clearTimeout(state.retryTimer);
         refreshBadge();
         renderAll();
+        schedulePhotoCarousel();
         if (state.slideIdx === 3) ensurePhotoDisplayed();
       } catch (err) {
         state.offline = true;
@@ -939,7 +1032,6 @@
       }
     }
 
-    /* ---------- Render ---------- */
     function renderAll() {
       if (!state.data) return;
       renderCalendar();
@@ -969,69 +1061,141 @@
       container.appendChild(card);
     }
 
-    function renderCalendar() {
-      var today = madridParts(new Date()).isoDate;
-      var events = Array.isArray(state.data.eventos) ? state.data.eventos : [];
-      var todayEl = $('todayEvents');
-      var upEl = $('upcomingEvents');
-      todayEl.innerHTML = '';
-      upEl.innerHTML = '';
-
-      var todayList = [];
-      var nextList = [];
-
-      events.forEach(function (ev) {
-        var s = evParts(ev.start);
-        var e = ev.end ? evParts(ev.end) : null;
-        var item = { ev: ev, s: s, e: e };
-        if (s.date === today) {
-          todayList.push(item);
-        } else if (s.date > today) {
-          nextList.push(item);
-        } else if (e) {
-          // evento que empezó antes de hoy: solo si sigue en curso
-          var ongoing = ev.allDay ? e.date > today : e.date >= today;
-          if (ongoing) todayList.push(item);
-        }
+    function updateCalViewButtons() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-calview]'), function (btn) {
+        btn.classList.toggle('active-view', btn.getAttribute('data-calview') === state.calView);
       });
+    }
 
-      function byStart(a, b) {
+    function renderCalendar() {
+      updateCalViewButtons();
+      var mp = madridParts(new Date());
+      var today = mp.isoDate;
+      var events = Array.isArray(state.data.eventos) ? state.data.eventos : [];
+
+      var parsed = events.map(function (ev) {
+        return {
+          ev: ev,
+          s: evParts(ev.start),
+          e: ev.end ? evParts(ev.end) : null
+        };
+      }).sort(function (a, b) {
         var ka = a.s.date + ' ' + (a.s.time || '00:00');
         var kb = b.s.date + ' ' + (b.s.time || '00:00');
         return ka < kb ? -1 : ka > kb ? 1 : 0;
-      }
-      todayList.sort(byStart);
-      nextList.sort(byStart);
+      });
 
-      if (!todayList.length) {
-        emptyNote(todayEl, 'Sin eventos programados para hoy.');
-      } else {
-        todayList.forEach(function (it) {
-          var label;
-          if (it.ev.allDay || !it.s.hasTime) {
-            label = 'Todo el día';
-          } else {
-            label = it.s.time;
-            if (it.e && it.e.date === it.s.date && it.e.time) label += ' – ' + it.e.time;
+      var splitEl = $('calSplitView');
+      var groupedEl = $('calGroupedView');
+
+      if (state.calView === 'split') {
+        splitEl.style.display = 'grid';
+        groupedEl.style.display = 'none';
+
+        var todayEl = $('todayEvents');
+        var upEl = $('upcomingEvents');
+        todayEl.innerHTML = '';
+        upEl.innerHTML = '';
+
+        var todayList = [];
+        var nextList = [];
+
+        parsed.forEach(function (item) {
+          if (item.s.date === today) {
+            todayList.push(item);
+          } else if (item.s.date > today) {
+            nextList.push(item);
+          } else if (item.e) {
+            var ongoing = item.ev.allDay ? item.e.date > today : item.e.date >= today;
+            if (ongoing) todayList.push(item);
           }
-          appendEvent(todayEl, label, it.ev.title);
+        });
+
+        if (!todayList.length) {
+          emptyNote(todayEl, 'Sin eventos programados para hoy.');
+        } else {
+          todayList.forEach(function (it) {
+            var label = (it.ev.allDay || !it.s.hasTime)
+              ? 'Todo el día'
+              : (it.s.time + (it.e && it.e.date === it.s.date && it.e.time ? ' – ' + it.e.time : ''));
+            appendEvent(todayEl, label, it.ev.title);
+          });
+        }
+
+        if (!nextList.length) {
+          emptyNote(upEl, 'Sin eventos próximos en los siguientes 7 días.');
+        } else {
+          nextList.forEach(function (it) {
+            var label = shortDateLabel(it.s.date);
+            label += (it.ev.allDay || !it.s.hasTime) ? ' · Todo el día' : ' · ' + it.s.time;
+            appendEvent(upEl, label, it.ev.title);
+          });
+        }
+        return;
+      }
+
+      splitEl.style.display = 'none';
+      groupedEl.style.display = 'block';
+      groupedEl.innerHTML = '';
+
+      var filtered = parsed;
+      if (state.calView === 'week') {
+        var mondayIso = getCurrentMondayIso(new Date());
+        var mondayMs = Date.parse(mondayIso + 'T00:00:00Z');
+        filtered = parsed.filter(function (it) {
+          var diffDays = (Date.parse(it.s.date + 'T00:00:00Z') - mondayMs) / 86400000;
+          return diffDays >= 0 && diffDays < 7;
         });
       }
 
-      if (!nextList.length) {
-        emptyNote(upEl, 'Sin eventos próximos en los siguientes 7 días.');
-      } else {
-        nextList.forEach(function (it) {
-          var label = shortDateLabel(it.s.date);
-          label += (it.ev.allDay || !it.s.hasTime) ? ' · Todo el día' : ' · ' + it.s.time;
-          appendEvent(upEl, label, it.ev.title);
-        });
+      if (!filtered.length) {
+        emptyNote(groupedEl, state.calView === 'week'
+          ? 'No hay eventos en la semana actual.'
+          : 'No hay eventos registrados este mes.');
+        return;
       }
+
+      var byDay = new Map();
+      filtered.forEach(function (it) {
+        if (!byDay.has(it.s.date)) byDay.set(it.s.date, []);
+        byDay.get(it.s.date).push(it);
+      });
+
+      byDay.forEach(function (dayItems, dayIso) {
+        var grp = document.createElement('div');
+        grp.className = 'cal-day-group' + (dayIso === today ? ' is-today' : '');
+
+        var hdr = document.createElement('div');
+        hdr.className = 'cal-day-header';
+        hdr.textContent = fullDayLabel(dayIso) + (dayIso === today ? ' · Hoy' : '');
+        grp.appendChild(hdr);
+
+        var list = document.createElement('div');
+        list.className = 'ev-list';
+        dayItems.forEach(function (it) {
+          var label = (it.ev.allDay || !it.s.hasTime)
+            ? 'Todo el día'
+            : (it.s.time + (it.e && it.e.date === it.s.date && it.e.time ? ' – ' + it.e.time : ''));
+          appendEvent(list, label, it.ev.title);
+        });
+        grp.appendChild(list);
+        groupedEl.appendChild(grp);
+      });
+    }
+
+    function zoomMenuDate(isoDate) {
+      state.selectedMenuDate = isoDate;
+      setPaused(true);
+      renderMenu();
+      var slide = document.querySelector('.slide[data-slide="1"]');
+      if (slide) slide.scrollTop = 0;
     }
 
     function renderMenu() {
       var now = new Date();
-      var isoDate = madridParts(now).isoDate;
+      var todayIso = madridParts(now).isoDate;
+      var activeIso = state.selectedMenuDate || todayIso;
+
       var menu = (Array.isArray(state.data.menu) ? state.data.menu : []).map(function (r) {
         return {
           fecha: normDate(r.fecha),
@@ -1040,24 +1204,27 @@
           cena: r.cena
         };
       });
-      $('menuDatePill').textContent = shortDateLabel(isoDate);
 
-      var todayRow = null;
-      menu.forEach(function (r) { if (r.fecha === isoDate) todayRow = r; });
-      if (!todayRow) {
-        todayRow = {
-          fecha: isoDate,
-          desayuno: 'Sin menú definido para hoy',
-          comida: 'Sin menú definido para hoy',
-          cena: 'Sin menú definido para hoy'
+      var isZoomed = Boolean(state.selectedMenuDate && state.selectedMenuDate !== todayIso);
+      $('resetMenuDayBtn').style.display = isZoomed ? 'inline-block' : 'none';
+      $('menuDatePill').textContent = shortDateLabel(activeIso) + (activeIso === todayIso ? ' · Hoy' : ' · Zoom');
+
+      var targetRow = null;
+      menu.forEach(function (r) { if (r.fecha === activeIso) targetRow = r; });
+      if (!targetRow) {
+        targetRow = {
+          fecha: activeIso,
+          desayuno: 'Sin menú definido para este día',
+          comida: 'Sin menú definido para este día',
+          cena: 'Sin menú definido para este día'
         };
       }
 
       var cardsEl = $('todayMenuCards');
       cardsEl.innerHTML = '';
-      [['Desayuno', todayRow.desayuno], ['Comida', todayRow.comida], ['Cena', todayRow.cena]].forEach(function (pair) {
+      [['Desayuno', targetRow.desayuno], ['Comida', targetRow.comida], ['Cena', targetRow.cena]].forEach(function (pair) {
         var c = document.createElement('div');
-        c.className = 'meal-card';
+        c.className = 'meal-card' + (isZoomed ? ' zoomed' : '');
         var l = document.createElement('div');
         l.className = 'meal-label';
         l.textContent = pair[0];
@@ -1078,11 +1245,16 @@
 
       function makeRow(r, highlightToday) {
         var tr = document.createElement('tr');
-        if (highlightToday && r.fecha === isoDate) tr.className = 'is-today';
+        if (highlightToday && r.fecha === todayIso) tr.className = 'is-today';
+        if (r.fecha === activeIso) tr.className = (tr.className ? tr.className + ' ' : '') + 'is-selected';
         [shortDateLabel(r.fecha), r.desayuno, r.comida, r.cena].forEach(function (val) {
           var td = document.createElement('td');
           td.textContent = String(val == null ? '' : val);
           tr.appendChild(td);
+        });
+        tr.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          zoomMenuDate(r.fecha);
         });
         return tr;
       }
@@ -1166,20 +1338,18 @@
       try {
         var res = await postApi({ action: 'toggleCompra', id: item.id, comprado: target });
         var confirmed = (res && typeof res.comprado === 'boolean') ? res.comprado : target;
-        // Aplicar sobre la lista ACTUAL (un refresco pudo reemplazar los objetos)
         var list = (state.data && Array.isArray(state.data.compra)) ? state.data.compra : [];
         list.forEach(function (it) { if (it.id === item.id) it.comprado = confirmed; });
       } catch (err) {
         failed = true;
         flash('No se pudo guardar: ' + err.message);
       } finally {
-        state.pendingShop.delete(item.id); // si falló, vuelve al valor del servidor (rollback)
+        state.pendingShop.delete(item.id);
         renderShop();
       }
       if (failed) fetchDashboard(true);
     }
 
-    /* ---------- Fotos ---------- */
     function getFotos() {
       return (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
     }
@@ -1237,7 +1407,8 @@
       if (!fotos.length) { cap.textContent = 'No hay fotos en la carpeta'; updatePhotoCounter(); return; }
       if (state.loadingPhoto || isNightActive()) return;
 
-      var meta = fotos[state.photoIndex % fotos.length];
+      state.photoIndex = ((state.photoIndex % fotos.length) + fotos.length) % fotos.length;
+      var meta = fotos[state.photoIndex];
       updatePhotoCounter();
       if (state.shownPhotoId === meta.id && state.activeBlobUrl) return;
 
@@ -1275,12 +1446,21 @@
       }
     }
 
-    /* ---------- Ajustes ---------- */
+    function stepPhoto(delta, autoAdvance) {
+      var fotos = getFotos();
+      if (!fotos.length) return;
+      if (!autoAdvance) setPaused(true);
+      state.photoIndex = ((state.photoIndex + delta) % fotos.length + fotos.length) % fotos.length;
+      updatePhotoCounter();
+      ensurePhotoDisplayed();
+    }
+
     function openSettings() {
       setPaused(true);
       $('cfgUrl').value = cfg.url || '';
       $('cfgToken').value = cfg.token || '';
       $('cfgRotateSec').value = cfg.rotateSec || 35;
+      $('cfgPhotoSec').value = cfg.photoSec || 12;
       $('cfgNightStart').value = cfg.nightStart || '23:30';
       $('cfgNightEnd').value = cfg.nightEnd || '07:00';
       $('settingsModal').classList.add('open');
@@ -1290,7 +1470,6 @@
       $('settingsModal').classList.remove('open');
     }
 
-    /* ---------- Eventos ---------- */
     $('stage').addEventListener('click', function () {
       if (!state.paused) setPaused(true);
     });
@@ -1302,6 +1481,31 @@
       tick();
       fetchDashboard(true);
       showSlide(state.slideIdx);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-calview]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.calView = btn.getAttribute('data-calview');
+        setPaused(true);
+        if (state.data) renderCalendar();
+      });
+    });
+
+    $('resetMenuDayBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      state.selectedMenuDate = null;
+      if (state.data) renderMenu();
+    });
+
+    $('prevPhotoBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      stepPhoto(-1, false);
+    });
+
+    $('nextPhotoBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      stepPhoto(1, false);
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn) {
@@ -1352,6 +1556,7 @@
         url: url,
         token: $('cfgToken').value.trim(),
         rotateSec: Math.max(10, Number($('cfgRotateSec').value) || 35),
+        photoSec: Math.max(5, Number($('cfgPhotoSec').value) || 12),
         nightStart: $('cfgNightStart').value || '23:30',
         nightEnd: $('cfgNightEnd').value || '07:00'
       });
@@ -1364,20 +1569,20 @@
       showSlide(0);
     });
 
-    // Al volver de reposo / cambio de pestaña: refrescar si los datos están viejos
     function onVisible() {
       if (document.hidden) return;
       tick();
+      schedulePhotoCarousel();
       if (configured() && Date.now() - state.lastSyncMs > STALE_MS) fetchDashboard(true);
     }
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('pageshow', onVisible);
 
-    /* ---------- Arranque ---------- */
     refreshBadge();
     tick();
     setInterval(tick, 15000);
     scheduleRotation();
+    schedulePhotoCarousel();
 
     setInterval(function () { fetchDashboard(true); }, DASHBOARD_POLL_MS);
     setInterval(function () {
