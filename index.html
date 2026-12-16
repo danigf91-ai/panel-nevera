@@ -46,7 +46,6 @@
     }
 
     .app {
-      display: -webkit-flex;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -68,8 +67,8 @@
     .clock-group {
       display: flex;
       align-items: baseline;
+      gap: 12px;
     }
-    .clock-group > * + * { margin-left: 12px; }
 
     .clock {
       font-size: 26px;
@@ -87,10 +86,10 @@
     .status-group {
       display: flex;
       align-items: center;
+      gap: 10px;
       font-size: 13px;
       color: var(--muted);
     }
-    .status-group > * + * { margin-left: 10px; }
 
     .badge {
       padding: 4px 10px;
@@ -129,6 +128,7 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
     .slide-title {
@@ -140,8 +140,9 @@
     .title-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .title-actions > * + * { margin-left: 8px; }
 
     .sub-pill {
       font-size: 13px;
@@ -153,7 +154,7 @@
     }
 
     .mini-btn {
-      padding: 5px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       border-radius: 8px;
     }
@@ -173,9 +174,7 @@
       min-height: calc(100% - 48px);
     }
 
-    .cal-month-list {
-      display: block;
-    }
+    .cal-month-list { display: block; }
 
     .cal-day-group {
       background: var(--surface);
@@ -185,9 +184,7 @@
       margin-bottom: 12px;
     }
 
-    .cal-day-group.is-today {
-      border-color: var(--accent);
-    }
+    .cal-day-group.is-today { border-color: var(--accent); }
 
     .cal-day-header {
       font-size: 14px;
@@ -212,8 +209,7 @@
       color: var(--accent);
     }
 
-    .ev-list { display: block; }
-    .ev-list > * + * { margin-top: 10px; }
+    .ev-list { display: flex; flex-direction: column; gap: 10px; }
 
     .ev-item {
       background: var(--surface-2);
@@ -250,9 +246,7 @@
       padding: 14px;
     }
 
-    .meal-card.zoomed {
-      border-color: var(--accent-2);
-    }
+    .meal-card.zoomed { border-color: var(--accent-2); }
 
     .meal-label {
       font-size: 12px;
@@ -291,10 +285,7 @@
       font-weight: 600;
     }
 
-    .week-table tbody tr {
-      cursor: pointer;
-    }
-
+    .week-table tbody tr { cursor: pointer; }
     .week-table tbody tr.is-today td { background: rgba(56, 189, 248, 0.1); }
     .week-table tbody tr.is-selected td { background: rgba(34, 197, 94, 0.16); }
 
@@ -325,9 +316,9 @@
     .shop-left {
       display: flex;
       align-items: center;
+      gap: 12px;
       min-width: 0;
     }
-    .shop-left .chk { margin-right: 12px; }
 
     .chk {
       width: 24px;
@@ -425,6 +416,7 @@
       align-items: flex-start;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .freezer-col-title {
@@ -442,12 +434,10 @@
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
-      margin-left: 8px;
       flex-shrink: 0;
     }
 
-    .freezer-list { display: block; }
-    .freezer-list > * + * { margin-top: 8px; }
+    .freezer-list { display: flex; flex-direction: column; gap: 8px; }
 
     .freezer-card {
       background: var(--surface-2);
@@ -464,6 +454,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .freezer-name {
@@ -480,7 +471,6 @@
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
-      margin-left: 8px;
       flex-shrink: 0;
     }
 
@@ -516,8 +506,9 @@
     .qty-stepper {
       display: flex;
       align-items: center;
+      gap: 8px;
     }
-    .qty-stepper > * + * { margin-left: 8px; }
+
     .qty-stepper .qty-btn {
       min-width: 52px;
       padding: 10px 14px;
@@ -525,8 +516,271 @@
       font-weight: 700;
       flex-shrink: 0;
     }
+
     .qty-stepper input { text-align: center; }
 
+    /* Panel familiar: Kanban + Eisenhower */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      min-height: calc(100% - 48px);
+    }
+
+    .kanban-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kanban-col.drop-target {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .kanban-col-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .kanban-col[data-kanban-status="En curso"] .kanban-col-title { color: var(--warn); }
+    .kanban-col[data-kanban-status="Hecha"] .kanban-col-title { color: var(--accent-2); }
+
+    .kanban-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .task-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .task-card.is-dragging { opacity: 0.35; }
+    .task-card.is-done { border-left-color: var(--accent-2); opacity: 0.85; }
+
+    .task-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .task-drag-handle {
+      touch-action: none;
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.2;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .task-drag-handle:active { cursor: grabbing; }
+
+    .task-desc {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .task-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .task-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .task-pill.imp { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .task-pill.urg { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+    .task-pill.done-date { background: rgba(34, 197, 94, 0.15); color: var(--accent-2); }
+    .task-pill.status-active { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+
+    .task-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .task-quick-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .task-quick-btn.done-btn {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-2);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .task-drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 250;
+      opacity: 0.94;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      transform: scale(1.02);
+    }
+
+    /* Matriz de Eisenhower */
+    .eisen-wrapper {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 12px;
+      min-height: calc(100% - 48px);
+    }
+
+    .eisen-axis-top {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .eisen-axis-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      padding: 8px 4px;
+    }
+
+    .eisen-quad {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .eisen-quad.q-do { border-top-color: #fb7185; }
+    .eisen-quad.q-plan { border-top-color: var(--accent); }
+    .eisen-quad.q-delegate { border-top-color: var(--warn); }
+    .eisen-quad.q-drop { border-top-color: #64748b; }
+
+    .eisen-quad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .eisen-quad-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .eisen-quad.q-do .eisen-quad-title { color: #fda4af; }
+    .eisen-quad.q-plan .eisen-quad-title { color: var(--accent); }
+    .eisen-quad.q-delegate .eisen-quad-title { color: var(--warn); }
+    .eisen-quad.q-drop .eisen-quad-title { color: var(--muted); }
+
+    .eisen-quad-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .eisen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eisen-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+
+    .eisen-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Controles inferiores */
     .controls {
       display: none;
       align-items: center;
@@ -545,8 +799,9 @@
     .nav-btns {
       display: flex;
       flex-wrap: wrap;
+      gap: 6px;
+      padding: 2px 0;
     }
-    .nav-btns button { margin: 4px; }
 
     button {
       -webkit-appearance: none;
@@ -573,15 +828,19 @@
       border-color: transparent;
     }
 
+    button.success {
+      background: var(--accent-2);
+      color: #04140a;
+      border-color: transparent;
+    }
+
     button.active-tab { outline: 2px solid var(--accent); }
 
+    /* Modo noche y modales */
     .night-overlay {
       display: none;
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: #000000;
       z-index: 50;
       flex-direction: column;
@@ -609,10 +868,7 @@
     .modal-backdrop {
       display: none;
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(0, 0, 0, 0.82);
       z-index: 100;
       align-items: center;
@@ -648,13 +904,15 @@
     }
 
     .field input,
-    .field select {
+    .field select,
+    .field textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
+      font-family: inherit;
       font-size: 16px;
       -webkit-user-select: text;
       user-select: text;
@@ -662,17 +920,67 @@
       appearance: none;
     }
 
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.4;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 12px;
+      font-size: 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .seg-btn.selected {
+      background: var(--accent);
+      color: #041018;
+      border-color: transparent;
+    }
+
+    .seg-btn.selected-warn {
+      background: #fb7185;
+      color: #1f060a;
+      border-color: transparent;
+    }
+
+    .modal-error {
+      display: none;
+      margin: 8px 0 0 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 13px;
+    }
+
+    .modal-error.visible { display: block; }
+
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       flex-wrap: wrap;
+      gap: 10px;
       margin-top: 16px;
     }
-    .modal-actions > * + * { margin-left: 10px; }
-    .modal-actions .btn-left { margin-right: auto; margin-left: 0; }
+
+    .modal-actions .btn-left { margin-right: auto; }
 
     @media (max-width: 820px) {
-      .cal-grid, .menu-today, .shop-grid, .freezer-grid { grid-template-columns: 1fr; }
+      .cal-grid, .menu-today, .shop-grid, .freezer-grid, .kanban-grid { grid-template-columns: 1fr; }
+      .eisen-wrapper { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .eisen-corner, .eisen-axis-top, .eisen-axis-left { display: none; }
     }
   </style>
 </head>
@@ -786,6 +1094,20 @@
         </div>
         <div class="freezer-grid" id="freezerGrid"></div>
       </section>
+
+      <!-- Slide 5: Panel familiar (Kanban + Matriz Eisenhower) -->
+      <section class="slide" data-slide="5">
+        <div class="slide-header">
+          <h2 class="slide-title">Panel familiar</h2>
+          <div class="title-actions">
+            <button type="button" class="mini-btn active-view" data-famview="kanban">Kanban</button>
+            <button type="button" class="mini-btn" data-famview="eisenhower">Matriz Eisenhower</button>
+            <button type="button" class="mini-btn primary" id="addTaskBtn">+ Nueva tarea</button>
+          </div>
+        </div>
+        <div class="kanban-grid" id="kanbanView"></div>
+        <div class="eisen-wrapper" id="eisenhowerView" style="display:none;"></div>
+      </section>
     </main>
 
     <footer class="controls" id="controls">
@@ -795,6 +1117,7 @@
         <button type="button" data-goto="2" class="tab-btn">Compra</button>
         <button type="button" data-goto="3" class="tab-btn">Fotos</button>
         <button type="button" data-goto="4" class="tab-btn">Congelador</button>
+        <button type="button" data-goto="5" class="tab-btn">Panel familiar</button>
       </div>
       <div class="nav-btns">
         <button type="button" id="resumeBtn" class="primary">Reanudar</button>
@@ -883,6 +1206,48 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal" id="taskCard">
+      <h2 id="taskModalTitle">Nueva tarea familiar</h2>
+      <div class="field">
+        <label for="tkTitulo">Título (obligatorio)</label>
+        <input id="tkTitulo" type="text" autocomplete="off" placeholder="Ej. Pedir cita pediatra" />
+      </div>
+      <div class="field">
+        <label for="tkDescripcion">Descripción (opcional)</label>
+        <textarea id="tkDescripcion" rows="3" placeholder="Detalles, notas o personas implicadas..."></textarea>
+      </div>
+      <div class="field">
+        <label for="tkEstado">Estado</label>
+        <select id="tkEstado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="En curso">En curso</option>
+          <option value="Hecha">Hecha</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Importancia (obligatoria)</label>
+        <div class="seg-group" id="tkImpGroup">
+          <button type="button" class="seg-btn" data-tk-imp="Importante">Importante</button>
+          <button type="button" class="seg-btn" data-tk-imp="No importante">No importante</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Urgencia (obligatoria)</label>
+        <div class="seg-group" id="tkUrgGroup">
+          <button type="button" class="seg-btn" data-tk-urg="Urgente">Urgente</button>
+          <button type="button" class="seg-btn" data-tk-urg="No urgente">No urgente</button>
+        </div>
+      </div>
+      <div class="modal-error" id="taskModalError"></div>
+      <div class="modal-actions">
+        <button type="button" id="tkMarkDoneBtn" class="success btn-left" style="display:none;">✓ Marcar hecha</button>
+        <button type="button" id="closeTaskBtn">Cancelar</button>
+        <button type="button" id="saveTaskBtn" class="primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
   (function () {
     'use strict';
@@ -897,7 +1262,8 @@
     var NIGHT_AWAKE_MS = 60 * 1000;
     var API_TIMEOUT_MS = 25 * 1000;
     var PHOTO_TIMEOUT_MS = 45 * 1000;
-    var TOTAL_SLIDES = 5;
+    var TOTAL_SLIDES = 6;
+    var TASK_DONE_MAX_DAYS = 30;
 
     var FREEZER_BALDAS = [
       '1 - Superior (Proteínas y pescados)',
@@ -928,6 +1294,12 @@
       'Pan y masas':      { meses: 2, balda: FREEZER_BALDAS[1] },
       'Otros':            { meses: 3, balda: FREEZER_BALDAS[2] }
     };
+
+    var KANBAN_COLS = [
+      { status: 'Pendiente', label: 'Pendientes' },
+      { status: 'En curso',  label: 'En curso' },
+      { status: 'Hecha',     label: 'Hechas (último mes)' }
+    ];
 
     var defaults = {
       url: '',
@@ -1073,7 +1445,12 @@
       pendingShop: new Map(),
       isFetching: false,
       freezerEditingId: null,
-      savingFreezer: false
+      savingFreezer: false,
+      familyView: 'kanban',
+      taskEditingId: null,
+      taskFormImp: '',
+      taskFormUrg: '',
+      savingTask: false
     };
 
     function isNightActive() {
@@ -1161,7 +1538,7 @@
       schedulePhotoCarousel();
 
       if (!configured() || isNightActive()) return;
-      if (state.slideIdx === 2 || state.slideIdx === 4) {
+      if (state.slideIdx === 2 || state.slideIdx === 4 || state.slideIdx === 5) {
         fetchDashboard(true);
       } else if (state.slideIdx === 3) {
         ensurePhotoDisplayed();
@@ -1265,6 +1642,7 @@
       renderShop();
       updatePhotoCounter();
       renderFreezer();
+      renderFamilyPanel();
     }
 
     function emptyNote(container, text) {
@@ -1828,6 +2206,503 @@
       }
     }
 
+    function getTasks() {
+      var raw = (state.data && Array.isArray(state.data.tareas)) ? state.data.tareas : [];
+      var todayIso = madridParts(new Date()).isoDate;
+      return raw.filter(function (t) {
+        if (!t || !t.id) return false;
+        if (t.estado === 'Hecha') {
+          var doneIso = normDate(t.fecha_hecha);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(doneIso)) return false;
+          var diff = Math.round((Date.parse(todayIso + 'T00:00:00Z') - Date.parse(doneIso + 'T00:00:00Z')) / 86400000);
+          return !isNaN(diff) && diff <= TASK_DONE_MAX_DAYS;
+        }
+        return true;
+      });
+    }
+
+    function updateFamilyViewButtons() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-famview]'), function (btn) {
+        btn.classList.toggle('active-view', btn.getAttribute('data-famview') === state.familyView);
+      });
+    }
+
+    function renderFamilyPanel() {
+      updateFamilyViewButtons();
+      var kb = $('kanbanView');
+      var ei = $('eisenhowerView');
+      if (!kb || !ei) return;
+
+      if (state.familyView === 'kanban') {
+        kb.style.display = 'grid';
+        ei.style.display = 'none';
+        renderKanban(kb, getTasks());
+      } else {
+        kb.style.display = 'none';
+        ei.style.display = 'grid';
+        renderEisenhower(ei, getTasks());
+      }
+    }
+
+    function attachTaskDrag(handle, card, task) {
+      handle.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        if (e.button !== undefined && e.button !== 0) return;
+        setPaused(true);
+
+        var startX = e.clientX;
+        var startY = e.clientY;
+        var rect = card.getBoundingClientRect();
+        var offsetX = startX - rect.left;
+        var offsetY = startY - rect.top;
+        var ghost = null;
+        var activeCol = null;
+        var dragging = false;
+
+        if (handle.setPointerCapture) {
+          try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        function clearHighlight() {
+          if (activeCol) {
+            activeCol.classList.remove('drop-target');
+            activeCol = null;
+          }
+        }
+
+        function onMove(ev) {
+          var dx = ev.clientX - startX;
+          var dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            card.classList.add('is-dragging');
+            ghost = card.cloneNode(true);
+            ghost.classList.remove('is-dragging');
+            ghost.classList.add('task-drag-ghost');
+            ghost.style.width = rect.width + 'px';
+            document.body.appendChild(ghost);
+          }
+          if (!dragging || !ghost) return;
+          ev.preventDefault();
+          ghost.style.left = (ev.clientX - offsetX) + 'px';
+          ghost.style.top = (ev.clientY - offsetY) + 'px';
+
+          var el = document.elementFromPoint(ev.clientX, ev.clientY);
+          var col = el ? el.closest('.kanban-col[data-kanban-status]') : null;
+          if (col !== activeCol) {
+            clearHighlight();
+            if (col) {
+              activeCol = col;
+              activeCol.classList.add('drop-target');
+            }
+          }
+        }
+
+        function onEnd() {
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onEnd);
+          handle.removeEventListener('pointercancel', onEnd);
+          card.classList.remove('is-dragging');
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+          var targetStatus = activeCol ? activeCol.getAttribute('data-kanban-status') : null;
+          clearHighlight();
+
+          if (dragging && targetStatus && targetStatus !== task.estado) {
+            moveTaskStatus(task, targetStatus);
+          }
+        }
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onEnd);
+        handle.addEventListener('pointercancel', onEnd);
+      });
+    }
+
+    function renderKanban(container, tasks) {
+      container.innerHTML = '';
+
+      KANBAN_COLS.forEach(function (colDef) {
+        var colTasks = tasks.filter(function (t) { return t.estado === colDef.status; });
+
+        var col = document.createElement('div');
+        col.className = 'kanban-col';
+        col.setAttribute('data-kanban-status', colDef.status);
+
+        var head = document.createElement('div');
+        head.className = 'kanban-col-head';
+        var title = document.createElement('h3');
+        title.className = 'kanban-col-title';
+        title.textContent = colDef.label;
+        var cnt = document.createElement('span');
+        cnt.className = 'freezer-col-count';
+        cnt.textContent = String(colTasks.length);
+        head.appendChild(title);
+        head.appendChild(cnt);
+        col.appendChild(head);
+
+        var list = document.createElement('div');
+        list.className = 'kanban-list';
+
+        if (!colTasks.length) {
+          emptyNote(list, colDef.status === 'Hecha' ? 'Sin tareas completadas en 30 días.' : 'Sin tareas.');
+        } else {
+          colTasks.forEach(function (task) {
+            var card = document.createElement('div');
+            card.className = 'task-card' + (task.estado === 'Hecha' ? ' is-done' : '');
+
+            var top = document.createElement('div');
+            top.className = 'task-card-top';
+            var ttl = document.createElement('div');
+            ttl.className = 'task-title';
+            ttl.textContent = String(task.titulo || '');
+            var handle = document.createElement('div');
+            handle.className = 'task-drag-handle';
+            handle.setAttribute('title', 'Arrastrar a otra columna');
+            handle.textContent = '≡';
+            top.appendChild(ttl);
+            top.appendChild(handle);
+            card.appendChild(top);
+
+            if (task.descripcion) {
+              var desc = document.createElement('div');
+              desc.className = 'task-desc';
+              desc.textContent = String(task.descripcion);
+              card.appendChild(desc);
+            }
+
+            var badges = document.createElement('div');
+            badges.className = 'task-badges';
+
+            var impPill = document.createElement('span');
+            impPill.className = 'task-pill' + (task.importancia === 'Importante' ? ' imp' : '');
+            impPill.textContent = String(task.importancia || 'Importante');
+            badges.appendChild(impPill);
+
+            var urgPill = document.createElement('span');
+            urgPill.className = 'task-pill' + (task.urgencia === 'Urgente' ? ' urg' : '');
+            urgPill.textContent = String(task.urgencia || 'No urgente');
+            badges.appendChild(urgPill);
+
+            if (task.estado === 'Hecha' && task.fecha_hecha) {
+              var dtPill = document.createElement('span');
+              dtPill.className = 'task-pill done-date';
+              dtPill.textContent = 'Hecha: ' + shortDateLabel(normDate(task.fecha_hecha));
+              badges.appendChild(dtPill);
+            }
+            card.appendChild(badges);
+
+            var actions = document.createElement('div');
+            actions.className = 'task-quick-actions';
+
+            function addQuickBtn(label, targetStatus, extraCls) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'task-quick-btn' + (extraCls ? ' ' + extraCls : '');
+              b.textContent = label;
+              b.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                setPaused(true);
+                moveTaskStatus(task, targetStatus);
+              });
+              actions.appendChild(b);
+            }
+
+            if (task.estado === 'Pendiente') {
+              addQuickBtn('En curso →', 'En curso');
+              addQuickBtn('✓ Completar', 'Hecha', 'done-btn');
+            } else if (task.estado === 'En curso') {
+              addQuickBtn('← Pendiente', 'Pendiente');
+              addQuickBtn('✓ Completar', 'Hecha', 'done-btn');
+            } else {
+              addQuickBtn('← Reabrir', 'En curso');
+            }
+            card.appendChild(actions);
+
+            card.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              openTaskModal(task);
+            });
+
+            attachTaskDrag(handle, card, task);
+            list.appendChild(card);
+          });
+        }
+
+        col.appendChild(list);
+        container.appendChild(col);
+      });
+    }
+
+    function renderEisenhower(container, tasks) {
+      container.innerHTML = '';
+      var activeTasks = tasks.filter(function (t) {
+        return t.estado === 'Pendiente' || t.estado === 'En curso';
+      });
+
+      var corner = document.createElement('div');
+      corner.className = 'eisen-corner';
+      container.appendChild(corner);
+
+      var topUrg = document.createElement('div');
+      topUrg.className = 'eisen-axis-top';
+      topUrg.textContent = 'URGENTE';
+      container.appendChild(topUrg);
+
+      var topNotUrg = document.createElement('div');
+      topNotUrg.className = 'eisen-axis-top';
+      topNotUrg.textContent = 'NO URGENTE';
+      container.appendChild(topNotUrg);
+
+      var rows = [
+        {
+          axis: 'IMPORTANTE',
+          quads: [
+            { cls: 'q-do', title: 'Hacer ahora', sub: 'Importante · Urgente', imp: 'Importante', urg: 'Urgente' },
+            { cls: 'q-plan', title: 'Planificar', sub: 'Importante · No urgente', imp: 'Importante', urg: 'No urgente' }
+          ]
+        },
+        {
+          axis: 'NO IMPORTANTE',
+          quads: [
+            { cls: 'q-delegate', title: 'Delegar', sub: 'No importante · Urgente', imp: 'No importante', urg: 'Urgente' },
+            { cls: 'q-drop', title: 'Eliminar', sub: 'No importante · No urgente', imp: 'No importante', urg: 'No urgente' }
+          ]
+        }
+      ];
+
+      rows.forEach(function (r) {
+        var leftAxis = document.createElement('div');
+        leftAxis.className = 'eisen-axis-left';
+        leftAxis.textContent = r.axis;
+        container.appendChild(leftAxis);
+
+        r.quads.forEach(function (q) {
+          var qTasks = activeTasks.filter(function (t) {
+            return t.importancia === q.imp && t.urgencia === q.urg;
+          });
+
+          var box = document.createElement('div');
+          box.className = 'eisen-quad ' + q.cls;
+
+          var head = document.createElement('div');
+          head.className = 'eisen-quad-head';
+          var headLeft = document.createElement('div');
+          var h3 = document.createElement('h3');
+          h3.className = 'eisen-quad-title';
+          h3.textContent = q.title;
+          var sub = document.createElement('div');
+          sub.className = 'eisen-quad-sub';
+          sub.textContent = q.sub;
+          headLeft.appendChild(h3);
+          headLeft.appendChild(sub);
+
+          var cnt = document.createElement('span');
+          cnt.className = 'freezer-col-count';
+          cnt.textContent = String(qTasks.length);
+          head.appendChild(headLeft);
+          head.appendChild(cnt);
+          box.appendChild(head);
+
+          var list = document.createElement('div');
+          list.className = 'eisen-list';
+
+          if (!qTasks.length) {
+            emptyNote(list, 'Sin tareas activas.');
+          } else {
+            qTasks.forEach(function (task) {
+              var card = document.createElement('div');
+              card.className = 'eisen-card';
+
+              var top = document.createElement('div');
+              top.className = 'eisen-card-top';
+              var ttl = document.createElement('div');
+              ttl.className = 'task-title';
+              ttl.textContent = String(task.titulo || '');
+              var st = document.createElement('span');
+              st.className = 'task-pill' + (task.estado === 'En curso' ? ' status-active' : '');
+              st.textContent = String(task.estado || 'Pendiente');
+              top.appendChild(ttl);
+              top.appendChild(st);
+              card.appendChild(top);
+
+              if (task.descripcion) {
+                var desc = document.createElement('div');
+                desc.className = 'task-desc';
+                desc.textContent = String(task.descripcion);
+                card.appendChild(desc);
+              }
+
+              card.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                openTaskModal(task);
+              });
+
+              list.appendChild(card);
+            });
+          }
+
+          box.appendChild(list);
+          container.appendChild(box);
+        });
+      });
+    }
+
+    async function moveTaskStatus(task, newStatus) {
+      if (!task || !task.id || task.estado === newStatus) return;
+      var prevEstado = task.estado;
+      var prevFechaHecha = task.fecha_hecha || '';
+      var todayIso = madridParts(new Date()).isoDate;
+
+      task.estado = newStatus;
+      task.fecha_hecha = newStatus === 'Hecha' ? (prevFechaHecha || todayIso) : '';
+      renderFamilyPanel();
+
+      try {
+        var res = await postApi({
+          action: 'updateTarea',
+          id: task.id,
+          titulo: task.titulo,
+          descripcion: task.descripcion || '',
+          estado: newStatus,
+          importancia: task.importancia,
+          urgencia: task.urgencia
+        });
+        if (res && res.item && state.data && Array.isArray(state.data.tareas)) {
+          state.data.tareas = state.data.tareas.map(function (it) {
+            return it.id === res.item.id ? res.item : it;
+          });
+        }
+        renderFamilyPanel();
+        flash('Tarea movida a ' + newStatus);
+      } catch (err) {
+        task.estado = prevEstado;
+        task.fecha_hecha = prevFechaHecha;
+        renderFamilyPanel();
+        flash('No se pudo mover la tarea: ' + err.message);
+      }
+    }
+
+    function refreshTaskSegButtons() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-tk-imp]'), function (btn) {
+        var v = btn.getAttribute('data-tk-imp');
+        btn.classList.toggle('selected', v === state.taskFormImp);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-tk-urg]'), function (btn) {
+        var v = btn.getAttribute('data-tk-urg');
+        btn.classList.toggle('selected-warn', v === 'Urgente' && state.taskFormUrg === 'Urgente');
+        btn.classList.toggle('selected', v === 'No urgente' && state.taskFormUrg === 'No urgente');
+      });
+    }
+
+    function showTaskModalError(msg) {
+      var el = $('taskModalError');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.remove('visible');
+      } else {
+        el.textContent = msg;
+        el.classList.add('visible');
+      }
+    }
+
+    function openTaskModal(task) {
+      setPaused(true);
+      showTaskModalError('');
+      if (task) {
+        state.taskEditingId = task.id;
+        $('taskModalTitle').textContent = 'Editar tarea';
+        $('tkTitulo').value = String(task.titulo || '');
+        $('tkDescripcion').value = String(task.descripcion || '');
+        $('tkEstado').value = task.estado || 'Pendiente';
+        state.taskFormImp = task.importancia || '';
+        state.taskFormUrg = task.urgencia || '';
+        $('tkMarkDoneBtn').style.display = task.estado === 'Hecha' ? 'none' : 'inline-block';
+      } else {
+        state.taskEditingId = null;
+        $('taskModalTitle').textContent = 'Nueva tarea familiar';
+        $('tkTitulo').value = '';
+        $('tkDescripcion').value = '';
+        $('tkEstado').value = 'Pendiente';
+        state.taskFormImp = '';
+        state.taskFormUrg = '';
+        $('tkMarkDoneBtn').style.display = 'none';
+      }
+      refreshTaskSegButtons();
+      $('taskModal').classList.add('open');
+    }
+
+    function closeTaskModal() {
+      $('taskModal').classList.remove('open');
+      state.taskEditingId = null;
+      showTaskModalError('');
+    }
+
+    async function saveTaskModal(forceDone) {
+      if (state.savingTask) return;
+      var titulo = $('tkTitulo').value.trim();
+      var descripcion = $('tkDescripcion').value.trim();
+      var estado = forceDone ? 'Hecha' : $('tkEstado').value;
+      var importancia = state.taskFormImp;
+      var urgencia = state.taskFormUrg;
+
+      if (!titulo) {
+        showTaskModalError('Escribe un título para la tarea.');
+        return;
+      }
+      if (!importancia || !urgencia) {
+        showTaskModalError('Selecciona Importancia y Urgencia antes de guardar.');
+        return;
+      }
+
+      showTaskModalError('');
+      var isEdit = Boolean(state.taskEditingId);
+      var payload = isEdit
+        ? {
+            action: 'updateTarea',
+            id: state.taskEditingId,
+            titulo: titulo,
+            descripcion: descripcion,
+            estado: estado,
+            importancia: importancia,
+            urgencia: urgencia
+          }
+        : {
+            action: 'addTarea',
+            titulo: titulo,
+            descripcion: descripcion,
+            estado: estado,
+            importancia: importancia,
+            urgencia: urgencia
+          };
+
+      state.savingTask = true;
+      $('saveTaskBtn').disabled = true;
+      $('tkMarkDoneBtn').disabled = true;
+      try {
+        var res = await postApi(payload);
+        var saved = res && res.item ? res.item : null;
+        if (!state.data) state.data = {};
+        if (!Array.isArray(state.data.tareas)) state.data.tareas = [];
+
+        if (saved) {
+          var nextList = state.data.tareas.filter(function (it) { return it.id !== saved.id; });
+          nextList.push(saved);
+          state.data.tareas = nextList;
+        }
+        renderFamilyPanel();
+        closeTaskModal();
+        flash(forceDone ? 'Tarea marcada como hecha' : (isEdit ? 'Tarea actualizada' : 'Tarea creada'));
+      } catch (err) {
+        showTaskModalError('Error al guardar: ' + err.message);
+        flash('Error tarea: ' + err.message);
+      } finally {
+        state.savingTask = false;
+        $('saveTaskBtn').disabled = false;
+        $('tkMarkDoneBtn').disabled = false;
+      }
+    }
+
     function getFotos() {
       return (state.data && Array.isArray(state.data.fotos)) ? state.data.fotos : [];
     }
@@ -2072,6 +2947,61 @@
     $('saveFreezerBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       saveFreezerModal(false);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-famview]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.familyView = btn.getAttribute('data-famview');
+        setPaused(true);
+        renderFamilyPanel();
+      });
+    });
+
+    $('addTaskBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      openTaskModal(null);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tk-imp]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.taskFormImp = btn.getAttribute('data-tk-imp');
+        refreshTaskSegButtons();
+        showTaskModalError('');
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tk-urg]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.taskFormUrg = btn.getAttribute('data-tk-urg');
+        refreshTaskSegButtons();
+        showTaskModalError('');
+      });
+    });
+
+    $('taskCard').addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+
+    $('taskModal').addEventListener('click', function () {
+      closeTaskModal();
+    });
+
+    $('closeTaskBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeTaskModal();
+    });
+
+    $('tkMarkDoneBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      saveTaskModal(true);
+    });
+
+    $('saveTaskBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      saveTaskModal(false);
     });
 
     $('saveSettingsBtn').addEventListener('click', async function (e) {
