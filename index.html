@@ -645,6 +645,7 @@
     .task-pill.urg { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
     .task-pill.done-date { background: rgba(34, 197, 94, 0.15); color: var(--accent-2); }
     .task-pill.status-active { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .task-pill.owner { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
 
     .task-quick-actions {
       display: flex;
@@ -1175,12 +1176,12 @@
         <input id="fzProducto" type="text" autocomplete="off" placeholder="Ej. Pechugas de pollo" />
       </div>
       <div class="field">
-        <label for="fzBalda">Cajón (balda)</label>
-        <select id="fzBalda"></select>
-      </div>
-      <div class="field">
         <label for="fzCategoria">Categoría</label>
         <select id="fzCategoria"></select>
+      </div>
+      <div class="field">
+        <label for="fzBalda">Cajón (balda)</label>
+        <select id="fzBalda"></select>
       </div>
       <div class="field">
         <label for="fzCantidad">Cantidad (unidades)</label>
@@ -1223,6 +1224,14 @@
           <option value="Pendiente">Pendiente</option>
           <option value="En curso">En curso</option>
           <option value="Hecha">Hecha</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tkResponsable">Responsable</label>
+        <select id="tkResponsable">
+          <option value="María">María</option>
+          <option value="Dani">Dani</option>
+          <option value="Conjunta">Conjunta</option>
         </select>
       </div>
       <div class="field">
@@ -1300,6 +1309,8 @@
       { status: 'En curso',  label: 'En curso' },
       { status: 'Hecha',     label: 'Hechas (último mes)' }
     ];
+
+    var TASK_RESPONSABLES = ['María', 'Dani', 'Conjunta'];
 
     var defaults = {
       url: '',
@@ -1445,6 +1456,7 @@
       pendingShop: new Map(),
       isFetching: false,
       freezerEditingId: null,
+      freezerBaldaTouched: false,
       savingFreezer: false,
       familyView: 'kanban',
       taskEditingId: null,
@@ -1977,7 +1989,9 @@
     function applyFreezerCategoryDefaults(cat) {
       var def = FREEZER_DEFAULTS[cat] || { meses: 3, balda: FREEZER_BALDAS[2] };
       $('fzMesesVida').value = def.meses;
-      $('fzBalda').value = def.balda;
+      if (!state.freezerBaldaTouched) {
+        $('fzBalda').value = def.balda;
+      }
     }
 
     function daysUntilIso(limitIso, todayIso) {
@@ -2111,6 +2125,7 @@
 
     function openFreezerModal(item) {
       setPaused(true);
+      state.freezerBaldaTouched = false;
       var todayIso = madridParts(new Date()).isoDate;
       if (item) {
         state.freezerEditingId = item.id;
@@ -2384,6 +2399,11 @@
             urgPill.textContent = String(task.urgencia || 'No urgente');
             badges.appendChild(urgPill);
 
+            var ownerPill = document.createElement('span');
+            ownerPill.className = 'task-pill owner';
+            ownerPill.textContent = String(task.responsable || 'Conjunta');
+            badges.appendChild(ownerPill);
+
             if (task.estado === 'Hecha' && task.fecha_hecha) {
               var dtPill = document.createElement('span');
               dtPill.className = 'task-pill done-date';
@@ -2526,6 +2546,14 @@
               top.appendChild(st);
               card.appendChild(top);
 
+              var eBadges = document.createElement('div');
+              eBadges.className = 'task-badges';
+              var eOwner = document.createElement('span');
+              eOwner.className = 'task-pill owner';
+              eOwner.textContent = String(task.responsable || 'Conjunta');
+              eBadges.appendChild(eOwner);
+              card.appendChild(eBadges);
+
               if (task.descripcion) {
                 var desc = document.createElement('div');
                 desc.className = 'task-desc';
@@ -2566,7 +2594,8 @@
           descripcion: task.descripcion || '',
           estado: newStatus,
           importancia: task.importancia,
-          urgencia: task.urgencia
+          urgencia: task.urgencia,
+          responsable: task.responsable || 'Conjunta'
         });
         if (res && res.item && state.data && Array.isArray(state.data.tareas)) {
           state.data.tareas = state.data.tareas.map(function (it) {
@@ -2615,6 +2644,7 @@
         $('tkTitulo').value = String(task.titulo || '');
         $('tkDescripcion').value = String(task.descripcion || '');
         $('tkEstado').value = task.estado || 'Pendiente';
+        $('tkResponsable').value = TASK_RESPONSABLES.indexOf(task.responsable) >= 0 ? task.responsable : 'Conjunta';
         state.taskFormImp = task.importancia || '';
         state.taskFormUrg = task.urgencia || '';
         $('tkMarkDoneBtn').style.display = task.estado === 'Hecha' ? 'none' : 'inline-block';
@@ -2624,6 +2654,7 @@
         $('tkTitulo').value = '';
         $('tkDescripcion').value = '';
         $('tkEstado').value = 'Pendiente';
+        $('tkResponsable').value = 'Conjunta';
         state.taskFormImp = '';
         state.taskFormUrg = '';
         $('tkMarkDoneBtn').style.display = 'none';
@@ -2643,6 +2674,7 @@
       var titulo = $('tkTitulo').value.trim();
       var descripcion = $('tkDescripcion').value.trim();
       var estado = forceDone ? 'Hecha' : $('tkEstado').value;
+      var responsable = $('tkResponsable').value || 'Conjunta';
       var importancia = state.taskFormImp;
       var urgencia = state.taskFormUrg;
 
@@ -2665,7 +2697,8 @@
             descripcion: descripcion,
             estado: estado,
             importancia: importancia,
-            urgencia: urgencia
+            urgencia: urgencia,
+            responsable: responsable
           }
         : {
             action: 'addTarea',
@@ -2673,7 +2706,8 @@
             descripcion: descripcion,
             estado: estado,
             importancia: importancia,
-            urgencia: urgencia
+            urgencia: urgencia,
+            responsable: responsable
           };
 
       state.savingTask = true;
@@ -2906,6 +2940,10 @@
     $('addFreezerBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       openFreezerModal(null);
+    });
+
+    $('fzBalda').addEventListener('change', function () {
+      state.freezerBaldaTouched = true;
     });
 
     $('fzCategoria').addEventListener('change', function () {
