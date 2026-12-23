@@ -2002,6 +2002,29 @@
       return Math.round((limitMs - todayMs) / 86400000);
     }
 
+    function addMonthsIso(isoDate, months) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+      if (!m) return '';
+      var y = Number(m[1]);
+      var mo = Number(m[2]) - 1 + (Number(months) || 0);
+      var d = Number(m[3]);
+      var target = new Date(Date.UTC(y, mo, 1, 12, 0, 0));
+      var maxDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0, 12, 0, 0)).getUTCDate();
+      target.setUTCDate(Math.min(d, maxDay));
+      return target.getUTCFullYear() + '-' + pad2(target.getUTCMonth() + 1) + '-' + pad2(target.getUTCDate());
+    }
+
+    function resolveFreezerLimitIso(item) {
+      var raw = normDate(item && item.fecha_limite);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      var entry = normDate(item && item.fecha_entrada);
+      var months = Number(item && item.meses_vida);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(entry) && !isNaN(months) && months > 0) {
+        return addMonthsIso(entry, months);
+      }
+      return '';
+    }
+
     function renderFreezer() {
       var grid = $('freezerGrid');
       if (!grid) return;
@@ -2028,8 +2051,8 @@
 
       FREEZER_BALDAS.forEach(function (baldaName) {
         var items = buckets[baldaName].slice().sort(function (a, b) {
-          var la = normDate(a.fecha_limite) || '9999-12-31';
-          var lb = normDate(b.fecha_limite) || '9999-12-31';
+          var la = resolveFreezerLimitIso(a) || '9999-12-31';
+          var lb = resolveFreezerLimitIso(b) || '9999-12-31';
           if (la !== lb) return la < lb ? -1 : 1;
           var pa = String(a.producto || '');
           var pb = String(b.producto || '');
@@ -2061,7 +2084,7 @@
           emptyNote(list, 'Cajón vacío.');
         } else {
           items.forEach(function (item) {
-            var limitIso = normDate(item.fecha_limite);
+            var limitIso = resolveFreezerLimitIso(item);
             var dLeft = daysUntilIso(limitIso, todayIso);
             var statusCls = '';
             var badgeText = '';
